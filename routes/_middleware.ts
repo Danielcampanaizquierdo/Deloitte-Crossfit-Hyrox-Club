@@ -108,6 +108,19 @@ export async function handler(
   }
   ctx.state.member = member;
 
+  // Login wall for the data API: without a session only the auth endpoints
+  // (login, register, logout, me) and the admin login stay reachable.
+  const { pathname } = new URL(req.url);
+  if (
+    pathname.startsWith("/api/") && !member && !admin &&
+    !pathname.startsWith("/api/auth/") && pathname !== "/api/admin/login"
+  ) {
+    return Response.json(
+      { error: "Inicia sesión para continuar" },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const response = await ctx.next();
 
   // Baseline security headers on every response (safe on static assets too).

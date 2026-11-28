@@ -120,22 +120,36 @@ export default function MemberAuth({ member }: Props) {
   );
 }
 
-function EditProfileModal(
-  { memberId, onClose }: { memberId: string; onClose: () => void },
+export function EditProfileModal(
+  { memberId, onClose, initial }: {
+    memberId: string;
+    onClose: () => void;
+    /** Profile to prefill with (admin editing another member). Without it
+     * the modal loads the logged-in member's own profile. */
+    initial?: {
+      name: string;
+      level: string;
+      goal: string;
+      location: string;
+      bio?: string;
+      avatar?: string;
+    };
+  },
 ) {
-  const [name, setName] = useState("");
-  const [level, setLevel] = useState("beginner");
-  const [goal, setGoal] = useState("crossfit");
-  const [location, setLocation] = useState("");
-  const [bio, setBio] = useState("");
-  const [avatar, setAvatar] = useState("");
-  const [ready, setReady] = useState(false);
+  const [name, setName] = useState(initial?.name ?? "");
+  const [level, setLevel] = useState(initial?.level ?? "beginner");
+  const [goal, setGoal] = useState(initial?.goal ?? "crossfit");
+  const [location, setLocation] = useState(initial?.location ?? "");
+  const [bio, setBio] = useState(initial?.bio ?? "");
+  const [avatar, setAvatar] = useState(initial?.avatar ?? "");
+  const [ready, setReady] = useState(initial !== undefined);
   const [processing, setProcessing] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Prefill from the live profile so a member edits their real current values,
   // not the trimmed session summary (which only knows id/name/email).
   useEffect(() => {
+    if (initial) return;
     let alive = true;
     (async () => {
       try {
@@ -425,11 +439,20 @@ function LoginModal(
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
+      const credentials = JSON.stringify({ email: email.trim(), password });
+      const attempt = (url: string) =>
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: credentials,
+        });
+      // One login for everyone: try the member account first and, if the
+      // email is not a member, fall back to an administrator account.
+      let res = await attempt("/api/auth/login");
+      if (res.status === 401) {
+        const adminRes = await attempt("/api/admin/login");
+        if (adminRes.ok || adminRes.status !== 401) res = adminRes;
+      }
       if (res.ok) {
         toast("Sesión iniciada.", "success");
         globalThis.location.reload();

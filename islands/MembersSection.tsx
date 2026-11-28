@@ -3,6 +3,7 @@
 import { Fragment, h } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
+import { EditProfileModal } from "./MemberAuth.tsx";
 import { emit, OPEN_JOIN } from "../lib/bus.ts";
 import { toast } from "../lib/toast.ts";
 import {
@@ -66,6 +67,7 @@ export default function MembersSection(
 ) {
   const [members, setMembers] = useState(initialMembers);
   const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
   const [level, setLevel] = useState("all");
   const [goal, setGoal] = useState("all");
   const [detail, setDetail] = useState<MemberItem | null>(null);
@@ -254,6 +256,16 @@ export default function MembersSection(
                 {isAdmin && (
                   <button
                     type="button"
+                    class="btn dark btn-sm"
+                    style="margin-top:10px;width:100%"
+                    onClick={(e) => { e.stopPropagation(); setEditing(m.id); }}
+                  >
+                    Editar perfil
+                  </button>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
                     class="btn red btn-sm"
                     style="margin-top:10px;width:100%"
                     onClick={(e) => { e.stopPropagation(); deleteMember(m); }}
@@ -266,6 +278,19 @@ export default function MembersSection(
           );
         })}
       </div>
+
+      {editing && (() => {
+        const target = members.find((x) => x.id === editing);
+        return target
+          ? (
+            <EditProfileModal
+              memberId={target.id}
+              initial={target}
+              onClose={() => setEditing(null)}
+            />
+          )
+          : null;
+      })()}
 
       {detail && (
         <Modal

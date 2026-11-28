@@ -37,6 +37,8 @@ interface ResultData {
 }
 
 interface PageData {
+  /** True when nobody is logged in: only the access screen is rendered. */
+  locked?: boolean;
   isAdmin: boolean;
   /** The logged-in member, already stripped of credentials. */
   sessionMember: SessionMember | null;
@@ -57,6 +59,26 @@ const toStr = (d: unknown) => d instanceof Date ? d.toISOString() : String(d);
 
 export const handler: Handlers<PageData, State> = {
   async GET(_req, ctx) {
+    // Login wall: anonymous visitors get no club data at all, so nothing
+    // private is serialized into the page.
+    if (!ctx.state.member && !ctx.state.isAdmin) {
+      return ctx.render({
+        locked: true,
+        isAdmin: false,
+        sessionMember: null,
+        events: [],
+        prs: [],
+        wods: [],
+        results: [],
+        members: [],
+        nextEvent: null,
+        pendingMembers: [],
+        pendingPRs: [],
+        pendingEvents: [],
+        pendingResults: [],
+        pendingScores: [],
+      });
+    }
     // Public visitors only load approved data. Besides doing less work, this
     // keeps moderation records (including member emails) out of Fresh's
     // serialized island props altogether.
@@ -230,6 +252,8 @@ export const handler: Handlers<PageData, State> = {
 };
 
 export default function Home({ data }: PageProps<PageData>) {
+  if (data.locked) return <LockedPage />;
+
   const {
     isAdmin,
     sessionMember,
@@ -378,6 +402,30 @@ export default function Home({ data }: PageProps<PageData>) {
           />
         </section>
 
+        <Footer />
+      </div>
+    </Fragment>
+  );
+}
+
+function LockedPage() {
+  return (
+    <Fragment>
+      <Head>
+        <title>Deloitte CrossFit & HYROX Club · Madrid</title>
+        <meta name="robots" content="noindex" />
+        <link rel="stylesheet" href="/styles.css" />
+      </Head>
+      <div class="wrap">
+        <Topbar />
+        <div class="admin-box admin-locked">
+          <h2>Acceso solo para miembros</h2>
+          <p class="muted">
+            Inicia sesión para ver el club. Si todavía no tienes cuenta,
+            créala y un administrador la aprobará.
+          </p>
+        </div>
+        <MemberAuth member={null} />
         <Footer />
       </div>
     </Fragment>

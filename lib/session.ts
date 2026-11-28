@@ -3,7 +3,7 @@ import { adminKey, memberKey } from "../repositories/keys.ts";
 const ADMIN_COOKIE_NAME = "admin_session";
 const MEMBER_COOKIE_NAME = "member_session";
 
-export const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
+export const ADMIN_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const MEMBER_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 type SessionKind = "admin" | "member";

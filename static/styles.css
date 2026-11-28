@@ -10,6 +10,9 @@
   font-display:swap;
 }
 
+@font-face{font-family:'ClubBody';src:url('fonts/archivo-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'ClubBody';src:url('fonts/archivo-latin-700-normal.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+
 :root{
   --green:#86BC25;
   --green2:#a7f23a;
@@ -22,10 +25,10 @@
   --muted:#a3a3a3;
   --danger:#ff6b6b;
   --amber:#ffc046;
-  --radius:26px;
+  --radius:34px;
   --radius-sm:14px;
   --font-display:'ClubDisplay', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  --font-body:'Segoe UI', system-ui, -apple-system, Arial, Helvetica, sans-serif;
+  --font-body:'ClubBody', system-ui, -apple-system, Arial, Helvetica, sans-serif;
   --font-mono:ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
@@ -42,7 +45,7 @@ body{
     radial-gradient(circle at 85% 0%, rgba(255,255,255,.08), transparent 24%),
     linear-gradient(180deg,#050505 0%,#0b0b0b 55%,#000 100%);
   background-attachment:fixed;
-  font-family:var(--font-body);
+  font-family:var(--font-body);font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
 }
@@ -299,7 +302,7 @@ body.modal-open .content.active{position:relative;z-index:30}
 }
 
 .card{
-  border:1px solid var(--line);background:var(--panel);border-radius:28px;overflow:hidden;
+  border:1px solid var(--line);background:var(--panel);border-radius:34px;overflow:hidden;
   transition:transform .25s var(--ease), border-color .25s, box-shadow .25s, background .25s;
 }
 .card:hover{
@@ -331,16 +334,16 @@ body.modal-open .content.active{position:relative;z-index:30}
   text-transform:uppercase;letter-spacing:.1em;border:1px solid;
 }
 .t-wod{background:rgba(134,188,37,.14);border-color:rgba(134,188,37,.45);color:var(--green)}
-.t-hyrox{background:rgba(255,192,70,.13);border-color:rgba(255,192,70,.42);color:var(--amber)}
-.t-comp{background:rgba(255,107,107,.13);border-color:rgba(255,107,107,.42);color:var(--danger)}
-.t-social{background:rgba(120,180,255,.13);border-color:rgba(120,180,255,.42);color:#8fc4ff}
-.t-open{background:rgba(200,160,255,.13);border-color:rgba(200,160,255,.42);color:#c9a6ff}
-.t-meeting{background:rgba(180,190,205,.12);border-color:rgba(180,190,205,.4);color:#c3ccd8}
+.t-hyrox{background:var(--green);border-color:var(--green);color:#000}
+.t-comp{background:rgba(255,255,255,.1);border-color:#fff;color:#fff}
+.t-social{background:rgba(255,255,255,.06);border-color:var(--line-2);color:#fff}
+.t-open{background:transparent;border-color:var(--green);color:var(--green)}
+.t-meeting{background:rgba(255,255,255,.06);border-color:var(--line-2);color:var(--muted)}
 .t-metric,.t-goal{background:rgba(255,255,255,.06);border-color:var(--line-2);color:var(--muted)}
 .t-rx{background:rgba(134,188,37,.14);border-color:rgba(134,188,37,.45);color:var(--green);margin-left:8px}
 .t-scaled{background:rgba(255,255,255,.06);border-color:var(--line-2);color:var(--muted);margin-left:8px}
-.lvl-b{background:rgba(120,180,255,.13);border-color:rgba(120,180,255,.42);color:#8fc4ff}
-.lvl-i{background:rgba(255,192,70,.13);border-color:rgba(255,192,70,.42);color:var(--amber)}
+.lvl-b{background:rgba(255,255,255,.06);border-color:var(--line-2);color:var(--muted)}
+.lvl-i{background:transparent;border-color:var(--green);color:var(--green)}
 .lvl-a{background:rgba(134,188,37,.14);border-color:rgba(134,188,37,.45);color:var(--green)}
 
 .mini-count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -356,7 +359,7 @@ body.modal-open .content.active{position:relative;z-index:30}
 .capacity small{color:var(--muted);font-size:12px}
 
 /* ── Calendar ───────────────────────────────────────────────────────── */
-.calendar{border:1px solid var(--line);background:var(--panel);border-radius:28px;padding:18px}
+.calendar{border:1px solid var(--line);background:var(--panel);border-radius:34px;padding:18px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .cal-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
 .cal-head h3{margin:0;font-family:var(--font-display);font-size:22px;text-transform:uppercase;letter-spacing:.06em}
@@ -577,3 +580,21 @@ body.modal-open .content.active{position:relative;z-index:30}
 /* Photo preview inside the create-event form */
 .image-preview{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .image-preview img{width:100%;max-height:200px;object-fit:cover;border-radius:12px;border:1px solid var(--line-2)}
+
+
+/* ── Carousel look & feel ───────────────────────────────────────────── */
+/* Body copy: green vertical rule on the left, as in the carousel slides. */
+.hero p,.card .muted,.section-sub,.admin-box .muted,.empty-state .muted,.footer-main .muted{
+  border-left:4px solid var(--green);padding-left:14px;line-height:1.6;letter-spacing:.09em;
+}
+/* Headlines: tighter, heavier, as on the carousel cover. */
+.hero h1,.section-head h2{line-height:.88}
+.section-head h2::after{content:"";display:block;width:64px;height:5px;background:#fff;margin-top:10px}
+/* Hero card and panels: green rim + soft glow. */
+.hero-card{border-radius:34px}
+/* Typed values stay legible and in their natural case. */
+.input,textarea,select{text-transform:none;letter-spacing:.02em;font-weight:500}
+.wod-board{text-transform:none;letter-spacing:0}
+/* Buttons and chips use the display face like the carousel buttons. */
+.btn,.seg,.chip,.fab-item,.tag,.badge{font-family:var(--font-display);letter-spacing:.1em}
+.btn{font-size:15px}
