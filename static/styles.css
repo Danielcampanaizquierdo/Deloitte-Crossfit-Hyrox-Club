@@ -842,3 +842,5 @@ body{
   margin:0 0 24px;padding:14px 16px;border:1px solid rgba(134,188,37,.4);border-radius:14px;
   background:var(--green-dim);font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
 }
+
+.temp-password{font-family:var(--font-mono);font-size:20px;letter-spacing:.08em;text-align:center;color:var(--green);text-transform:none}

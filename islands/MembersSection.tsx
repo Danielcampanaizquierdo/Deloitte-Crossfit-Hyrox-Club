@@ -67,6 +67,10 @@ export default function MembersSection(
   const [members, setMembers] = useState(initialMembers);
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  // Temporary password just issued by the administrator, shown once.
+  const [issued, setIssued] = useState<
+    { name: string; password: string } | null
+  >(null);
   const [level, setLevel] = useState("all");
   const [goal, setGoal] = useState("all");
   const [detail, setDetail] = useState<MemberItem | null>(null);
@@ -106,6 +110,27 @@ export default function MembersSection(
       (level === "all" || m.level === level) &&
       (goal === "all" || m.goal === goal);
   });
+
+  const resetPassword = async (m: MemberItem) => {
+    if (
+      !confirm(
+        `¿Restablecer la contraseña de ${m.name}? Se cerrará su sesión y recibirás una contraseña temporal.`,
+      )
+    ) return;
+    try {
+      const res = await fetch(`/api/members/${m.id}/reset-password`, {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setIssued({ name: data.name, password: data.temporaryPassword });
+      } else {
+        toast(data.error ?? "No se pudo restablecer la contraseña.", "error");
+      }
+    } catch {
+      toast("Error de conexión.", "error");
+    }
+  };
 
   const deleteMember = async (m: MemberItem) => {
     if (!confirm(`¿Eliminar la cuenta de ${m.name}? Esta acción no se puede deshacer.`)) return;
@@ -261,6 +286,16 @@ export default function MembersSection(
                 {isAdmin && (
                   <button
                     type="button"
+                    class="btn ghost btn-sm"
+                    style="margin-top:10px;width:100%"
+                    onClick={(e) => { e.stopPropagation(); resetPassword(m); }}
+                  >
+                    Restablecer contraseña
+                  </button>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
                     class="btn red btn-sm"
                     style="margin-top:10px;width:100%"
                     onClick={(e) => { e.stopPropagation(); deleteMember(m); }}
@@ -273,6 +308,44 @@ export default function MembersSection(
           );
         })}
       </div>
+
+      {issued && (
+        <Modal
+          open
+          title="Contraseña temporal"
+          subtitle={`Para ${issued.name}`}
+          onClose={() => setIssued(null)}
+        >
+          <div class="form">
+            <p class="muted">
+              Pásasela por un canal privado. Solo se muestra ahora y su sesión
+              anterior se ha cerrado. Pídele que la cambie en «Seguridad» al
+              entrar.
+            </p>
+            <input
+              class="input temp-password"
+              type="text"
+              readOnly
+              value={issued.password}
+              onFocus={(e) => (e.target as HTMLInputElement).select()}
+            />
+            <button
+              type="button"
+              class="btn green"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(issued.password);
+                  toast("Copiada al portapapeles.", "success");
+                } catch {
+                  toast("Selecciónala y cópiala a mano.", "info");
+                }
+              }}
+            >
+              Copiar contraseña
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {editing && (() => {
         const target = members.find((x) => x.id === editing);
