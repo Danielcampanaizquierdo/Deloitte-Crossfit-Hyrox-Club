@@ -71,22 +71,13 @@ export default function Hero(
       </div>
 
       <aside class="hero-card">
-        {nextEvent?.image
-          ? (
-            <div class="hero-media">
-              <img src={nextEvent.image} alt={nextEvent.title} />
-            </div>
-          )
-          : (
-            <div class="wordmark">
-              <img
-                src="/images/letras.png"
-                alt="Deloitte CrossFit HYROX Club"
-                width="320"
-                height="120"
-              />
-            </div>
-          )}
+        {/* Only an event's own cover photo is shown; with no photo (or no
+            event) the card is just the information. */}
+        {nextEvent?.image && (
+          <div class="hero-media">
+            <img src={nextEvent.image} alt={nextEvent.title} />
+          </div>
+        )}
 
         {nextEvent
           ? (

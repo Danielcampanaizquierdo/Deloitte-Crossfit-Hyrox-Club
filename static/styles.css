@@ -762,3 +762,54 @@ body{
   .cal-title{justify-content:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.ribbon-track{animation:none}}
+
+/* ── Refinements: quieter intro copy, relief buttons, green notice badges ── */
+.hero p{font-size:14.5px;line-height:1.7;color:#8d8d8d;max-width:34ch;margin-top:20px;font-weight:500}
+
+/* Green buttons: a soft vertical gradient, a lit top edge and a gentle glow,
+   with a light sweep on hover. Same green, just with depth. */
+.btn.green{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#a3d63a 0%,#86BC25 52%,#74a51f 100%);
+  color:#0a1202;border:1px solid rgba(190,240,90,.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(0,0,0,.2),
+    0 1px 2px rgba(0,0,0,.4),
+    0 10px 24px -8px rgba(134,188,37,.45);
+  text-shadow:0 1px 0 rgba(255,255,255,.18);
+  transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),filter .25s;
+}
+.btn.green::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);
+  transform:translateX(-120%);transition:transform .7s var(--ease-out);
+}
+@media(hover:hover){
+  .btn.green:hover:not(:disabled){
+    background:linear-gradient(180deg,#b3e44a 0%,#93c92b 52%,#7db022 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.45),
+      inset 0 -1px 0 rgba(0,0,0,.2),
+      0 1px 2px rgba(0,0,0,.4),
+      0 16px 34px -8px rgba(134,188,37,.6);
+  }
+  .btn.green:hover:not(:disabled)::after{transform:translateX(120%)}
+}
+.btn.green:active:not(:disabled){
+  filter:brightness(.96);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.28),0 4px 12px -6px rgba(134,188,37,.4);
+}
+.btn.dark{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* Notice numbers share the club look: green pill, black figure. */
+.fab-item-badge{
+  background:linear-gradient(180deg,#a3d63a,#86BC25);color:#0a1202;
+  font-family:var(--font-display);font-weight:400;font-size:13px;letter-spacing:.04em;
+  min-width:22px;height:22px;padding:0 6px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 12px rgba(134,188,37,.45);
+}
+.fab-badge{font-family:var(--font-display);font-weight:400;font-size:14px;letter-spacing:.04em}
+.toast{border-radius:16px;font-weight:500;letter-spacing:.01em;font-size:14px;padding:14px 16px}
+.toast-info{border-color:rgba(134,188,37,.45)}
+.toast-info .toast-icon{background:var(--green);color:#0a1202}

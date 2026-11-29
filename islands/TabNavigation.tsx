@@ -3,6 +3,7 @@
 import { Fragment, h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { on, PENDING_CHANGED } from "../lib/bus.ts";
+import { toast } from "../lib/toast.ts";
 
 interface Tab {
   id: string;
@@ -12,6 +13,8 @@ interface Tab {
 interface Props {
   pendingCount?: number;
   isAdmin?: boolean;
+  /** Ids of the published WODs, used for the "new WOD" notice. */
+  wodIds?: string[];
 }
 
 const TABS: Tab[] = [
@@ -58,7 +61,26 @@ function showSection(id: string) {
   }
 }
 
-export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Props) {
+const SEEN_WODS_KEY = "club:seen-wods";
+
+function readSeenWods(): string[] | null {
+  try {
+    const raw = globalThis.localStorage.getItem(SEEN_WODS_KEY);
+    return raw ? JSON.parse(raw) as string[] : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSeenWods(ids: string[]): void {
+  try {
+    globalThis.localStorage.setItem(SEEN_WODS_KEY, JSON.stringify(ids));
+  } catch { /* private mode: the notice simply shows again next time */ }
+}
+
+export default function TabNavigation(
+  { pendingCount = 0, isAdmin = false, wodIds = [] }: Props,
+) {
   const [active, setActive] = useState(TABS[0].id);
   // Server-rendered to start, then kept in step with the moderation queues,
   // which live in another island.
@@ -69,6 +91,34 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
 
   useEffect(() => on<number>(PENDING_CHANGED, setPending), []);
 
+  // New-WOD notice for athletes. The browser remembers which WODs this person
+  // has already seen; anything published since then counts as pending, shows
+  // a number on the WOD entry and raises a toast once on arrival.
+  const [unseenWods, setUnseenWods] = useState(0);
+  const markWodsSeen = () => {
+    writeSeenWods(wodIds);
+    setUnseenWods(0);
+  };
+
+  useEffect(() => {
+    if (isAdmin) return;
+    const seen = readSeenWods();
+    if (seen === null) {
+      // First visit on this device: nothing counts as new yet.
+      writeSeenWods(wodIds);
+      return;
+    }
+    const fresh = wodIds.filter((id) => !seen.includes(id)).length;
+    if (fresh === 0) return;
+    setUnseenWods(fresh);
+    toast(
+      fresh === 1
+        ? "Nuevo WOD publicado en el pizarrón"
+        : `${fresh} nuevos WODs publicados en el pizarrón`,
+      "info",
+    );
+  }, []);
+
   useEffect(() => {
     // A hash in the URL (a shared link, a reload, or the back button) decides
     // which tab opens.
@@ -77,6 +127,7 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
       const target = IDS.includes(hash) ? hash : TABS[0].id;
       setActive(target);
       showSection(target);
+      if (target === "wod") markWodsSeen();
     };
 
     fromHash();
@@ -136,6 +187,7 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
   const select = (id: string) => {
     setActive(id);
     showSection(id);
+    if (id === "wod") markWodsSeen();
     // Pushing the hash keeps the tab shareable and puts it in history, so the
     // back button steps between tabs instead of leaving the page.
     if (globalThis.location.hash !== `#${id}`) {
@@ -166,7 +218,11 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
         aria-label="Secciones del club"
       >
         {visibleTabs.map((tab) => {
-          const badge = tab.id === "admin" ? pending : 0;
+          const badge = tab.id === "admin"
+            ? pending
+            : tab.id === "wod"
+            ? unseenWods
+            : 0;
           return (
             <button
               key={tab.id}
@@ -199,8 +255,10 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
           <span class="fab-ring" aria-hidden="true" />
           <img class="fab-shield" src="/images/escudo.png" alt="" />
           <span class="fab-close" aria-hidden="true">✕</span>
-          {pending > 0 && (
-            <span class="fab-badge" aria-hidden="true">{pending}</span>
+          {pending + unseenWods > 0 && (
+            <span class="fab-badge" aria-hidden="true">
+              {pending + unseenWods}
+            </span>
           )}
         </button>
       </div>

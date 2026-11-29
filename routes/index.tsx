@@ -339,7 +339,11 @@ export default function Home({ data }: PageProps<PageData>) {
             ))}
           </div>
         </div>
-        <TabNavigation pendingCount={pendingCount} isAdmin={isAdmin} />
+        <TabNavigation
+          pendingCount={pendingCount}
+          isAdmin={isAdmin}
+          wodIds={wods.map((w) => w.id)}
+        />
 
         <section id="events" class="content active">
           <EventsSection

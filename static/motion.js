@@ -44,9 +44,15 @@
       tl.fromTo(h1, { autoAlpha: 0, y: 36, filter: "blur(14px)" },
         { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, clearProps: "filter,transform" }, 0);
     }
-    tl.fromTo(hero.querySelectorAll("p, .actions, .hero-stats, .pill"),
+    tl.fromTo(hero.querySelectorAll(".actions, .hero-stats, .pill"),
       { autoAlpha: 0, y: 22 },
       { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, clearProps: "transform" }, 0.25);
+    // Intro copy: deliberately quiet. It arrives last, slowly, out of a blur.
+    var intro = hero.querySelector(".hero-copy > p");
+    if (intro) {
+      tl.fromTo(intro, { autoAlpha: 0, y: 10, filter: "blur(8px)" },
+        { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 1.4, ease: "power2.out", clearProps: "filter,transform" }, 0.9);
+    }
     var card = hero.querySelector(".hero-card");
     if (card) {
       tl.fromTo(card, { autoAlpha: 0, x: 40, scale: 0.97 },
