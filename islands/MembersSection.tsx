@@ -4,7 +4,6 @@ import { Fragment, h } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
 import { EditProfileModal } from "./MemberAuth.tsx";
-import { emit, OPEN_JOIN } from "../lib/bus.ts";
 import { toast } from "../lib/toast.ts";
 import {
   formatCalendarDate,
@@ -148,11 +147,6 @@ export default function MembersSection(
             club
           </p>
         </div>
-        {!sessionMember && (
-          <button type="button" class="btn green" onClick={() => emit(OPEN_JOIN)}>
-            + Crear cuenta
-          </button>
-        )}
       </div>
 
       <div class="stats">

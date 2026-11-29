@@ -15,25 +15,31 @@ export interface SessionMember {
 
 interface Props {
   member: SessionMember | null;
+  /** An administrator is logged in (no member profile). */
+  isAdmin?: boolean;
 }
 
 /** Account bar: who is logged in, plus the log-in and sign-up forms.
  *
  * Owns both forms so any island can ask for them over the bus rather than
  * duplicating them. */
-export default function MemberAuth({ member }: Props) {
+export default function MemberAuth({ member, isAdmin = false }: Props) {
   const [mode, setMode] = useState<
     "login" | "register" | "change-password" | "edit-profile" | null
   >(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  useEffect(() => on(OPEN_LOGIN, () => setMode("login")), []);
-  useEffect(() => on(OPEN_JOIN, () => setMode("register")), []);
+  const signedIn = member !== null || isAdmin;
+  useEffect(() => on(OPEN_LOGIN, () => !signedIn && setMode("login")), [signedIn]);
+  useEffect(() => on(OPEN_JOIN, () => !signedIn && setMode("register")), [signedIn]);
 
   const logout = async () => {
     setLoggingOut(true);
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch(
+        isAdmin && !member ? "/api/admin/logout" : "/api/auth/logout",
+        { method: "POST" },
+      );
       if (!response.ok) throw new Error("logout failed");
       globalThis.location.reload();
     } catch {
@@ -68,6 +74,23 @@ export default function MemberAuth({ member }: Props) {
               >
                 Seguridad
               </button>
+              <button
+                type="button"
+                class="btn ghost btn-sm"
+                onClick={logout}
+                disabled={loggingOut}
+              >
+                {loggingOut ? "Saliendo…" : "Salir"}
+              </button>
+            </Fragment>
+          )
+          : isAdmin
+          ? (
+            <Fragment>
+              <span class="authbar-who">
+                <span class="authbar-avatar" aria-hidden="true">A</span>
+                <span>Administrador</span>
+              </span>
               <button
                 type="button"
                 class="btn ghost btn-sm"

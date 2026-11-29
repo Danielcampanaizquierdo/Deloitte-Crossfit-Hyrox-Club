@@ -598,3 +598,31 @@ body.modal-open .content.active{position:relative;z-index:30}
 /* Buttons and chips use the display face like the carousel buttons. */
 .btn,.seg,.chip,.fab-item,.tag,.badge{font-family:var(--font-display);letter-spacing:.1em}
 .btn{font-size:15px}
+
+/* ── Motion layer (Lenis + GSAP, see static/motion.js) ──────────────── */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-smooth iframe{pointer-events:none}
+
+/* Shiny accent text on the hero headline, same green. */
+.hero h1 span{
+  background:linear-gradient(110deg,var(--green) 40%,#d9ff8f 50%,var(--green) 60%);
+  background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  text-shadow:none;filter:drop-shadow(0 0 22px rgba(134,188,37,.45));
+  animation:shimmer 4s linear infinite;
+}
+
+/* Spotlight: a soft green glow that follows the pointer inside the panel. */
+.card,.stat,.hero-card{position:relative}
+.card::before,.stat::before,.hero-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(134,188,37,.16),transparent 60%);
+  transition:opacity .3s var(--ease);
+}
+.card:hover::before,.stat:hover::before,.hero-card:hover::before{opacity:1}
+.card>*,.stat>*,.hero-card>*{position:relative}
+@media(hover:none){.card::before,.stat::before,.hero-card::before{display:none}}

@@ -2,7 +2,7 @@
 /** @jsxFrag Fragment */
 import { Fragment, h } from "preact";
 import Countdown from "../components/Countdown.tsx";
-import { emit, goToTab, OPEN_BOOKING, OPEN_JOIN } from "../lib/bus.ts";
+import { emit, goToTab, OPEN_BOOKING } from "../lib/bus.ts";
 
 interface Props {
   nextEvent:
@@ -51,13 +51,6 @@ export default function Hero(
             onClick={() => open("events", OPEN_BOOKING)}
           >
             Reservar plaza
-          </button>
-          <button
-            type="button"
-            class="btn dark btn-lg"
-            onClick={() => open("members", OPEN_JOIN)}
-          >
-            Crear perfil
           </button>
         </div>
 

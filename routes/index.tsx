@@ -297,13 +297,17 @@ export default function Home({ data }: PageProps<PageData>) {
           crossorigin="anonymous"
         />
         <link rel="stylesheet" href="/styles.css" />
+        <script src="/vendor/gsap.min.js" defer></script>
+        <script src="/vendor/ScrollTrigger.min.js" defer></script>
+        <script src="/vendor/lenis.min.js" defer></script>
+        <script src="/motion.js" defer></script>
       </Head>
 
       <a class="skip-link" href="#events">Saltar al contenido</a>
 
       <div class="wrap">
         <Topbar />
-        <MemberAuth member={sessionMember} />
+        <MemberAuth member={sessionMember} isAdmin={isAdmin} />
         <Hero
           nextEvent={nextEvent}
           memberCount={members.length}
@@ -415,6 +419,10 @@ function LockedPage() {
         <title>Deloitte CrossFit & HYROX Club · Madrid</title>
         <meta name="robots" content="noindex" />
         <link rel="stylesheet" href="/styles.css" />
+        <script src="/vendor/gsap.min.js" defer></script>
+        <script src="/vendor/ScrollTrigger.min.js" defer></script>
+        <script src="/vendor/lenis.min.js" defer></script>
+        <script src="/motion.js" defer></script>
       </Head>
       <div class="wrap">
         <Topbar />
