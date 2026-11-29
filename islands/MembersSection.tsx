@@ -132,6 +132,31 @@ export default function MembersSection(
     }
   };
 
+  const purgeMember = async (m: MemberItem) => {
+    const typed = globalThis.prompt(
+      `BORRADO DEFINITIVO de ${m.name}.\n\n` +
+        "Se eliminarán para siempre: su cuenta, su email (quedará libre para " +
+        "volver a registrarse) y todos sus PRs. Sus reservas y scores de WOD " +
+        "no se tocan.\n\nEsto no se puede deshacer. Escribe BORRAR para confirmar.",
+    );
+    if (typed?.trim().toUpperCase() !== "BORRAR") return;
+    try {
+      const res = await fetch(`/api/members/${m.id}/purge`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast(
+          `${data.name} borrado. PRs eliminados: ${data.removedPrs}.`,
+          "success",
+        );
+        setTimeout(() => globalThis.location.reload(), 900);
+      } else {
+        toast(data.error ?? "No se pudo borrar definitivamente.", "error");
+      }
+    } catch {
+      toast("Error de conexión.", "error");
+    }
+  };
+
   const deleteMember = async (m: MemberItem) => {
     if (!confirm(`¿Eliminar la cuenta de ${m.name}? Esta acción no se puede deshacer.`)) return;
     try {
@@ -301,6 +326,16 @@ export default function MembersSection(
                     onClick={(e) => { e.stopPropagation(); deleteMember(m); }}
                   >
                     Eliminar cuenta
+                  </button>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    class="btn ghost btn-sm"
+                    style="margin-top:10px;width:100%;color:var(--danger)"
+                    onClick={(e) => { e.stopPropagation(); purgeMember(m); }}
+                  >
+                    Borrar definitivamente
                   </button>
                 )}
               </div>

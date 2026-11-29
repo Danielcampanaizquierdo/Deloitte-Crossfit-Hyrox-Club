@@ -29,6 +29,7 @@ import * as $api_media_index from "./routes/api/media/index.ts";
 import * as $api_media_pending from "./routes/api/media/pending.ts";
 import * as $api_members_id_ from "./routes/api/members/[id].ts";
 import * as $api_members_id_approve from "./routes/api/members/[id]/approve.ts";
+import * as $api_members_id_purge from "./routes/api/members/[id]/purge.ts";
 import * as $api_members_id_reject from "./routes/api/members/[id]/reject.ts";
 import * as $api_members_id_reset_password from "./routes/api/members/[id]/reset-password.ts";
 import * as $api_members_index from "./routes/api/members/index.ts";
@@ -92,6 +93,7 @@ const manifest = {
     "./routes/api/media/pending.ts": $api_media_pending,
     "./routes/api/members/[id].ts": $api_members_id_,
     "./routes/api/members/[id]/approve.ts": $api_members_id_approve,
+    "./routes/api/members/[id]/purge.ts": $api_members_id_purge,
     "./routes/api/members/[id]/reject.ts": $api_members_id_reject,
     "./routes/api/members/[id]/reset-password.ts": $api_members_id_reset_password,
     "./routes/api/members/index.ts": $api_members_index,
