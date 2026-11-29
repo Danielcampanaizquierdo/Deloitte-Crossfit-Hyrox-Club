@@ -316,38 +316,40 @@ export default function Home({ data }: PageProps<PageData>) {
         <script src="/motion.js" defer></script>
       </Head>
 
-      <a class="skip-link" href="#events">Saltar al contenido</a>
+      <a class="skip-link" href="#home">Saltar al contenido</a>
 
       <div class="wrap">
         <Topbar />
         <MemberAuth member={sessionMember} isAdmin={isAdmin} />
-        <Hero
-          nextEvent={nextEvent}
-          memberCount={members.length}
-          eventCount={events.length}
-          prCount={prs.length}
-        />
-        <div class="ribbon" aria-hidden="true">
-          <div class="ribbon-track">
-            {[0, 1].map((k) => (
-              <Fragment key={k}>
-                {RIBBON_TERMS.map((t) => (
-                  <span key={`${k}-${t}`}>
-                    {t}
-                    <i />
-                  </span>
-                ))}
-              </Fragment>
-            ))}
+        <section id="home" class="content active">
+          <Hero
+            nextEvent={nextEvent}
+            memberCount={members.length}
+            eventCount={events.length}
+            prCount={prs.length}
+          />
+          <div class="ribbon" aria-hidden="true">
+            <div class="ribbon-track">
+              {[0, 1].map((k) => (
+                <Fragment key={k}>
+                  {RIBBON_TERMS.map((t) => (
+                    <span key={`${k}-${t}`}>
+                      {t}
+                      <i />
+                    </span>
+                  ))}
+                </Fragment>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
         <TabNavigation
           pendingCount={pendingCount}
           isAdmin={isAdmin}
           wodIds={wods.map((w) => w.id)}
         />
 
-        <section id="events" class="content active">
+        <section id="events" class="content">
           <EventsSection
             events={events}
             isAdmin={isAdmin}

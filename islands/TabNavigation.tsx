@@ -18,6 +18,7 @@ interface Props {
 }
 
 const TABS: Tab[] = [
+  { id: "home", label: "Inicio" },
   { id: "events", label: "Eventos" },
   { id: "wod", label: "WOD" },
   { id: "leaderboard", label: "PRs" },
@@ -31,6 +32,7 @@ const IDS = TABS.map((t) => t.id);
 
 // Line icons (inline SVG drawn with currentColor, so they follow the palette).
 const ICON_PATHS: Record<string, string> = {
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
   events:
     "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
   wod: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5",

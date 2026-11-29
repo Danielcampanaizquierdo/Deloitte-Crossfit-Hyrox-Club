@@ -3,6 +3,7 @@
 import { Fragment, h } from "preact";
 
 const LINKS: [string, string][] = [
+  ["#home", "Inicio"],
   ["#events", "Eventos"],
   ["#wod", "WOD"],
   ["#leaderboard", "PRs"],
