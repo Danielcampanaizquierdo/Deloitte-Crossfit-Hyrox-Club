@@ -6,6 +6,7 @@ import Modal from "../components/Modal.tsx";
 import { toast } from "../lib/toast.ts";
 import { emit, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
+import MediaLinks from "./MediaLinks.tsx";
 import {
   formatCalendarDate,
   formatSeconds,
@@ -165,6 +166,8 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
                   ))}
                 </ol>
               )}
+
+              <MediaLinks type="wod" id={wod.id} label={wod.name} />
 
               <div class="actions">
                 <button

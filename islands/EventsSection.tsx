@@ -9,6 +9,7 @@ import { compressImage } from "../lib/imageCompress.ts";
 import { isoToLocalDateTime, localDateTimeToIso } from "../lib/movements.ts";
 import { emit, on, OPEN_BOOKING, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
+import MediaLinks from "./MediaLinks.tsx";
 // Shared with the server so "full" means the same thing on both sides of the
 // booking request.
 import { spotsLeft } from "../types/Event.ts";
@@ -392,6 +393,7 @@ export default function EventsSection(
                     >
                       Quién va ({ev.attendees})
                     </button>
+                    <MediaLinks type="event" id={ev.id} label={ev.title} />
                     {!past && member && (
                       <button
                         type="button"

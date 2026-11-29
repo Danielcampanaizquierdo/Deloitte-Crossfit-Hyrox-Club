@@ -832,3 +832,13 @@ body{
 .media-meta small{color:var(--muted);font-size:12px}
 .media-actions{display:flex;gap:8px;flex-wrap:wrap}
 .media-actions .btn{flex:1;min-width:0;padding-left:10px;padding-right:10px}
+
+/* ── Photo links on cards ────────────────────────────────────────────── */
+.media-links{display:flex;gap:8px;flex-wrap:wrap}
+.media-links .btn{flex:1;min-width:120px}
+.media-target{display:block;margin-bottom:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:500}
+.media-filter{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:0 0 24px;padding:14px 16px;border:1px solid rgba(134,188,37,.4);border-radius:14px;
+  background:var(--green-dim);font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+}

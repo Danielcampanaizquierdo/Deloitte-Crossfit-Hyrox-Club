@@ -5,8 +5,22 @@ import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
 import { toast } from "../lib/toast.ts";
 import { compressToBlob } from "../lib/imageCompress.ts";
+import { on, OPEN_UPLOAD, SHOW_MEDIA } from "../lib/bus.ts";
+
+interface Target {
+  type: "wod" | "event" | "result";
+  id: string;
+  label: string;
+}
+
+const TARGET_LABEL: Record<Target["type"], string> = {
+  wod: "WOD",
+  event: "Evento",
+  result: "Resultado",
+};
 
 interface Item {
+  target: Target | null;
   id: string;
   kind: "photo" | "video";
   caption: string;
@@ -31,6 +45,9 @@ export default function GallerySection({ isAdmin, member }: Props) {
   const [pending, setPending] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  // Upload preset and gallery filter set from a WOD, event or result card.
+  const [uploadTarget, setUploadTarget] = useState<Target | null>(null);
+  const [filter, setFilter] = useState<Target | null>(null);
 
   const canUpload = isAdmin || member !== null;
 
@@ -54,6 +71,23 @@ export default function GallerySection({ isAdmin, member }: Props) {
   useEffect(() => {
     load();
   }, []);
+
+  useEffect(() =>
+    on<Target>(OPEN_UPLOAD, (target) => {
+      if (!canUpload) {
+        toast("Inicia sesión para subir fotos.", "info");
+        return;
+      }
+      setUploadTarget(target);
+      setUploading(true);
+    }), [canUpload]);
+  useEffect(() => on<Target>(SHOW_MEDIA, (target) => setFilter(target)), []);
+
+  const shown = filter
+    ? items.filter((i) =>
+      i.target?.type === filter.type && i.target.id === filter.id
+    )
+    : items;
 
   const approve = async (item: Item) => {
     const res = await fetch(`/api/media/${item.id}/approve`, { method: "POST" });
@@ -85,6 +119,11 @@ export default function GallerySection({ isAdmin, member }: Props) {
       <div class="media-meta">
         <div>
           {item.caption && <p class="media-caption">{item.caption}</p>}
+          {item.target && (
+            <span class="media-target">
+              {TARGET_LABEL[item.target.type]} · {item.target.label}
+            </span>
+          )}
           <small>{item.uploaderName}</small>
         </div>
         <div class="media-actions">
@@ -145,27 +184,45 @@ export default function GallerySection({ isAdmin, member }: Props) {
         </div>
       )}
 
+      {filter && (
+        <div class="media-filter">
+          <span>
+            {TARGET_LABEL[filter.type]} · {filter.label}
+          </span>
+          <button type="button" class="linkbtn" onClick={() => setFilter(null)}>
+            Ver toda la galería
+          </button>
+        </div>
+      )}
+
       {loading
         ? <p class="section-sub">Cargando…</p>
-        : items.length === 0
+        : shown.length === 0
         ? (
           <div class="empty-state">
             <h3>Todavía no hay fotos</h3>
             <p class="muted">
               {canUpload
-                ? "Sube la primera foto o vídeo de un entreno."
+                ? filter
+                  ? "Todavía no hay fotos de esto. Sube la primera."
+                  : "Sube la primera foto o vídeo de un entreno."
                 : "Cuando el club suba fotos, aparecerán aquí."}
             </p>
           </div>
         )
-        : <div class="media-grid">{items.map((i) => tile(i))}</div>}
+        : <div class="media-grid">{shown.map((i) => tile(i))}</div>}
 
       {uploading && (
         <UploadModal
           isAdmin={isAdmin}
-          onClose={() => setUploading(false)}
+          target={uploadTarget}
+          onClose={() => {
+            setUploading(false);
+            setUploadTarget(null);
+          }}
           onDone={() => {
             setUploading(false);
+            setUploadTarget(null);
             load();
           }}
         />
@@ -175,8 +232,9 @@ export default function GallerySection({ isAdmin, member }: Props) {
 }
 
 function UploadModal(
-  { isAdmin, onClose, onDone }: {
+  { isAdmin, target, onClose, onDone }: {
     isAdmin: boolean;
+    target: Target | null;
     onClose: () => void;
     onDone: () => void;
   },
@@ -200,6 +258,7 @@ function UploadModal(
         size: body.size,
         caption: caption.trim(),
         consent: true,
+        ...(target ? { targetType: target.type, targetId: target.id } : {}),
       }),
     });
     const data = await start.json().catch(() => ({}));
@@ -257,7 +316,9 @@ function UploadModal(
     <Modal
       open
       title="Subir a la galería"
-      subtitle="Fotos (JPG, PNG, WebP) o vídeos de hasta 50 MB"
+      subtitle={target
+        ? `Para: ${TARGET_LABEL[target.type]} · ${target.label}`
+        : "Fotos (JPG, PNG, WebP) o vídeos de hasta 50 MB"}
       onClose={onClose}
     >
       <form class="form" onSubmit={submit}>

@@ -11,6 +11,11 @@ export const OPEN_BOOKING = "club:open-booking";
 export const OPEN_JOIN = "club:open-join";
 /** Opens the log-in form, e.g. when an action needs an account first. */
 export const OPEN_LOGIN = "club:open-login";
+/** Opens the gallery upload form, optionally already linked to a WOD, event
+ * or result (detail: { type, id, label }). */
+export const OPEN_UPLOAD = "club:open-upload";
+/** Filters the gallery to one WOD, event or result (detail: same shape). */
+export const SHOW_MEDIA = "club:show-media";
 /** Carries the new pending total after a moderation action, so the tab badge
  * stops counting items that have already been reviewed. */
 export const PENDING_CHANGED = "club:pending-changed";

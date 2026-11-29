@@ -1,6 +1,14 @@
 /** A photo or video of a training session or club event, stored in the
  * object bucket (Backblaze B2). Only this record lives in Deno KV; the file
  * itself never does. */
+/** What a file is attached to: a WOD, an event or a competition result. */
+export interface MediaTarget {
+  type: "wod" | "event" | "result";
+  id: string;
+  /** Name shown on the file, copied when it is uploaded. */
+  label: string;
+}
+
 export interface Media {
   id: string;
   kind: "photo" | "video";
@@ -10,6 +18,8 @@ export interface Media {
   /** Size in bytes, confirmed against the bucket after the upload. */
   size: number;
   caption: string;
+  /** Optional link to the WOD, event or result it belongs to. */
+  target?: MediaTarget;
   /** Always taken from the session, never from the request body. */
   uploaderId: string;
   uploaderName: string;

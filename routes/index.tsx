@@ -12,6 +12,7 @@ import EventsSection, { type EventItem } from "../islands/EventsSection.tsx";
 import LeaderboardSection, { type PRItem } from "../islands/LeaderboardSection.tsx";
 import WodSection, { type WodItem } from "../islands/WodSection.tsx";
 import GallerySection from "../islands/GallerySection.tsx";
+import MediaLinks from "../islands/MediaLinks.tsx";
 import MembersSection, { type MemberItem } from "../islands/MembersSection.tsx";
 import AdminSection, {
   type PendingEvent,
@@ -410,6 +411,7 @@ export default function Home({ data }: PageProps<PageData>) {
                   </div>
                   <h3>{r.name}</h3>
                   <p class="muted">{r.description}</p>
+                  <MediaLinks type="result" id={r.id} label={r.name} />
                 </div>
               </article>
             ))}

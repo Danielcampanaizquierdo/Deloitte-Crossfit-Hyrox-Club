@@ -7,8 +7,41 @@ import {
   rateLimitedResponse,
 } from "../../../lib/rateLimit.ts";
 import { mediaService } from "../../../services/mediaService.ts";
-import { MEDIA_LIMITS, MEDIA_TYPES, type Media } from "../../../types/Media.ts";
+import { wodService } from "../../../services/wodService.ts";
+import { eventService } from "../../../services/eventService.ts";
+import { resultService } from "../../../services/resultService.ts";
+import {
+  MEDIA_LIMITS,
+  MEDIA_TYPES,
+  type Media,
+  type MediaTarget,
+} from "../../../types/Media.ts";
 import { State } from "../../../types/State.ts";
+
+async function resolveTarget(
+  type: unknown,
+  id: unknown,
+  isAdmin: boolean,
+): Promise<MediaTarget | null> {
+  if (typeof id !== "string" || !id) return null;
+  if (type === "wod") {
+    const wod = await wodService.getById(id);
+    return wod ? { type, id, label: wod.name } : null;
+  }
+  if (type === "event") {
+    const event = await eventService.getById(id);
+    return event && (event.approved || isAdmin)
+      ? { type, id, label: event.title }
+      : null;
+  }
+  if (type === "result") {
+    const result = await resultService.getById(id);
+    return result && (result.approved || isAdmin)
+      ? { type, id, label: result.name }
+      : null;
+  }
+  return null;
+}
 
 export const handler: Handlers<unknown, State> = {
   // Approved files for any logged-in person (the middleware already refuses
@@ -82,6 +115,23 @@ export const handler: Handlers<unknown, State> = {
       );
     }
 
+    // Optional link to a WOD, event or result. The name shown on the file is
+    // read here from the record, never trusted from the browser.
+    let target: MediaTarget | undefined;
+    if (body.targetType !== undefined || body.targetId !== undefined) {
+      const found = await resolveTarget(
+        body.targetType,
+        body.targetId,
+        ctx.state.isAdmin,
+      );
+      if (!found) {
+        return Response.json({ error: "El destino de la foto no existe" }, {
+          status: 404,
+        });
+      }
+      target = found;
+    }
+
     const uploaderId = member?.id ?? ctx.state.admin?.id ?? "admin";
     const limited = await consumeRateLimit(await kv, {
       scope: "media_upload",
@@ -100,6 +150,7 @@ export const handler: Handlers<unknown, State> = {
       contentType: body.contentType as string,
       size,
       caption,
+      target,
       uploaderId,
       uploaderName: member?.name ?? "Administración",
       consent: true,

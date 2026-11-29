@@ -7,6 +7,7 @@ export async function toView(m: Media, viewerId: string | null) {
     id: m.id,
     kind: m.kind,
     caption: m.caption,
+    target: m.target ?? null,
     uploaderName: m.uploaderName,
     createdAt: m.createdAt,
     approved: m.approved,

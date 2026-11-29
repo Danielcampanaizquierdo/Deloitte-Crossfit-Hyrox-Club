@@ -55,6 +55,7 @@ import * as $EventsSection from "./islands/EventsSection.tsx";
 import * as $GallerySection from "./islands/GallerySection.tsx";
 import * as $Hero from "./islands/Hero.tsx";
 import * as $LeaderboardSection from "./islands/LeaderboardSection.tsx";
+import * as $MediaLinks from "./islands/MediaLinks.tsx";
 import * as $MemberAuth from "./islands/MemberAuth.tsx";
 import * as $MembersSection from "./islands/MembersSection.tsx";
 import * as $TabNavigation from "./islands/TabNavigation.tsx";
@@ -118,6 +119,7 @@ const manifest = {
     "./islands/GallerySection.tsx": $GallerySection,
     "./islands/Hero.tsx": $Hero,
     "./islands/LeaderboardSection.tsx": $LeaderboardSection,
+    "./islands/MediaLinks.tsx": $MediaLinks,
     "./islands/MemberAuth.tsx": $MemberAuth,
     "./islands/MembersSection.tsx": $MembersSection,
     "./islands/TabNavigation.tsx": $TabNavigation,
