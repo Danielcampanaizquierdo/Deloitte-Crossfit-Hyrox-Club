@@ -51,29 +51,38 @@ export async function compressToBlob(
   maxDim = 1800,
   quality = 0.85,
 ): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("No se pudo leer la foto."));
-      el.src = url;
-    });
-    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(img.width * scale));
-    canvas.height = Math.max(1, Math.round(img.height * scale));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("El navegador no admite el redimensionado.");
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => blob ? resolve(blob) : reject(new Error("No se pudo preparar la foto.")),
-        "image/jpeg",
-        quality,
-      )
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  // A data: URI rather than an object URL: the site's Content-Security-Policy
+  // allows data: images but not blob: ones, so a blob URL would never load.
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("No se pudo leer la foto."));
+    reader.readAsDataURL(file);
+  });
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () =>
+      reject(
+        new Error(
+          "Este formato de foto no se puede leer en tu navegador. Prueba con JPG o PNG.",
+        ),
+      );
+    el.src = dataUrl;
+  });
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("El navegador no admite el redimensionado.");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (blob) =>
+        blob ? resolve(blob) : reject(new Error("No se pudo preparar la foto.")),
+      "image/jpeg",
+      quality,
+    )
+  );
 }
