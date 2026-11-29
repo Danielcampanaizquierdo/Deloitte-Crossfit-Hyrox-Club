@@ -475,6 +475,11 @@ function LoginModal(
       if (res.status === 401) {
         const adminRes = await attempt("/api/admin/login");
         if (adminRes.ok || adminRes.status !== 401) res = adminRes;
+      } else if (res.ok) {
+        // The same email can be both a member and an administrator. Open the
+        // admin session too, so the admin tools are not lost behind the
+        // member login. A non-admin simply gets a 401 here, which is ignored.
+        await attempt("/api/admin/login").catch(() => undefined);
       }
       if (res.ok) {
         toast("Sesión iniciada.", "success");
