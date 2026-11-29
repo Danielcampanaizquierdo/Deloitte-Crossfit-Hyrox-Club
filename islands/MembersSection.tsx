@@ -247,14 +247,14 @@ export default function MembersSection(
                   <span>{count} {count === 1 ? "PR" : "PRs"}</span>
                   <span class="link-like">Ver perfil →</span>
                 </div>
-                {isAdmin && (
+                {(isAdmin || sessionMember?.id === m.id) && (
                   <button
                     type="button"
                     class="btn dark btn-sm"
                     style="margin-top:10px;width:100%"
                     onClick={(e) => { e.stopPropagation(); setEditing(m.id); }}
                   >
-                    Editar perfil
+                    {sessionMember?.id === m.id ? "Editar mi perfil" : "Editar perfil"}
                   </button>
                 )}
                 {isAdmin && (
@@ -307,6 +307,20 @@ export default function MembersSection(
                 {detail.bio && <p class="muted">{detail.bio}</p>}
               </div>
             </div>
+
+            {(isAdmin || sessionMember?.id === detail.id) && (
+              <button
+                type="button"
+                class="btn green btn-sm"
+                onClick={() => {
+                  const id = detail.id;
+                  setDetail(null);
+                  setEditing(id);
+                }}
+              >
+                {sessionMember?.id === detail.id ? "Editar mi perfil" : "Editar perfil"}
+              </button>
+            )}
 
             <h4 class="profile-sub">Récords personales</h4>
             {(() => {
