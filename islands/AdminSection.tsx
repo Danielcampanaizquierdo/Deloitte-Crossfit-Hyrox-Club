@@ -237,6 +237,8 @@ function ModerationPanel(
         </div>
       </div>
 
+      <PurgeByEmail />
+
       <div class="grid cards2">
         <Queue
           title="Eventos"
@@ -751,5 +753,73 @@ function ResultFormModal({ onClose }: { onClose: () => void }) {
         </button>
       </form>
     </Modal>
+  );
+}
+
+/** Frees an email held by an account that no list shows any more, for
+ * example one deleted earlier (deleting keeps the email reserved) or one that
+ * was never approved. Removes that account and its PRs for good. */
+function PurgeByEmail() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    const target = email.trim();
+    if (!target) return;
+    const typed = globalThis.prompt(
+      `BORRADO DEFINITIVO de la cuenta con el email ${target}.\n\n` +
+        "Se eliminarán para siempre: la cuenta, el email (quedará libre para " +
+        "volver a registrarse) y todos sus PRs. Sus reservas y scores de WOD " +
+        "no se tocan.\n\nEsto no se puede deshacer. Escribe BORRAR para confirmar.",
+    );
+    if (typed?.trim().toUpperCase() !== "BORRAR") return;
+
+    setBusy(true);
+    try {
+      const res = await fetch("/api/members/purge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: target }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toast(
+          `Email liberado (${data.name}). PRs eliminados: ${data.removedPrs}.`,
+          "success",
+        );
+        setEmail("");
+      } else {
+        toast(data.error ?? "No se pudo borrar la cuenta.", "error");
+      }
+    } catch {
+      toast("Error de conexión.", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div class="admin-box">
+      <h2>Liberar un email</h2>
+      <p class="muted">
+        Para cuentas que ya no aparecen en Comunidad pero siguen ocupando su
+        email. Borra la cuenta y sus PRs de forma definitiva.
+      </p>
+      <form class="form" style="margin-top:16px" onSubmit={submit}>
+        <input
+          class="input"
+          type="email"
+          required
+          placeholder="email@ejemplo.com"
+          aria-label="Email a liberar"
+          value={email}
+          onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
+        />
+        <button class="btn red" type="submit" disabled={busy}>
+          {busy ? "Borrando…" : "Borrar cuenta y liberar email"}
+        </button>
+      </form>
+    </div>
   );
 }
