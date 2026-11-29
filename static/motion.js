@@ -113,6 +113,15 @@
     });
   }
 
+  /* ── Ribbon: drifts on its own, speeds up while the page scrolls ─────── */
+  var ribbon = document.querySelector(".ribbon-track");
+  var drift = ribbon && ribbon.getAnimations ? ribbon.getAnimations()[0] : null;
+  if (drift) {
+    lenis.on("scroll", function (e) {
+      drift.playbackRate = 1 + Math.min(Math.abs(e.velocity || 0) * 0.35, 5);
+    });
+  }
+
   /* ── Spotlight cards (follows the pointer) ───────────────────────────── */
   document.addEventListener("pointermove", function (e) {
     var target = e.target;

@@ -95,7 +95,7 @@ export default function Hero(
               <h2 class="hero-next-title">{nextEvent.title}</h2>
               <div class="hero-next-meta">
                 <span>
-                  📅 {new Date(nextEvent.date).toLocaleString("es-ES", {
+                  {new Date(nextEvent.date).toLocaleString("es-ES", {
                     weekday: "long",
                     day: "numeric",
                     month: "long",
@@ -112,14 +112,14 @@ export default function Hero(
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        📍 {nextEvent.location}
+                        {nextEvent.location}
                       </a>
                     )
-                    : <span>📍 {nextEvent.location}</span>
+                    : <span>{nextEvent.location}</span>
                 )}
               </div>
               <div class="hero-countdown-wrap">
-                <span class="hero-countdown-label">⏳ Empieza en</span>
+                <span class="hero-countdown-label">Empieza en</span>
                 <Countdown
                   targetDate={nextEvent.date}
                   className="countdown hero-countdown"

@@ -25,16 +25,28 @@ const TABS: Tab[] = [
 
 const IDS = TABS.map((t) => t.id);
 
-// Emoji icons, matching the style already used elsewhere in the app (empty
-// states, tags) rather than introducing a new SVG icon set.
-const ICONS: Record<string, string> = {
-  events: "📅",
-  wod: "⏱️",
-  leaderboard: "🏆",
-  results: "🥇",
-  members: "👥",
-  admin: "⚙️",
+// Line icons (inline SVG drawn with currentColor, so they follow the palette).
+const ICON_PATHS: Record<string, string> = {
+  events:
+    "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
+  wod: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5",
+  leaderboard:
+    "M6 4h12v5a6 6 0 0 1-12 0V4zM6 6H3v1a3 3 0 0 0 3 3M18 6h3v1a3 3 0 0 1-3 3M12 15v4M8 21h8",
+  results: "M5 22V3M5 4h13l-2 4 2 4H5",
+  members:
+    "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 4.5a3.5 3.5 0 0 1 0 6.5M22 20c0-2.5-1.5-4.5-4-5.3",
+  admin:
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1",
 };
+
+function Icon({ id }: { id: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={ICON_PATHS[id]} />
+    </svg>
+  );
+}
+
 
 /** Shows one section and hides the rest.
  *
@@ -165,7 +177,7 @@ export default function TabNavigation({ pendingCount = 0, isAdmin = false }: Pro
               onClick={() => select(tab.id)}
             >
               <span class="fab-item-icon" aria-hidden="true">
-                {ICONS[tab.id]}
+                <Icon id={tab.id} />
               </span>
               <span class="fab-item-label">{tab.label}</span>
               {badge > 0 && <span class="fab-item-badge">{badge}</span>}

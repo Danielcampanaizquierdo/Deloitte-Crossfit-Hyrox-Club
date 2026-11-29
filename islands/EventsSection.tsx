@@ -233,6 +233,7 @@ export default function EventsSection(
     <Fragment>
       <div class="section-head">
         <div>
+          <span class="kicker">Calendario</span>
           <h2>Lo que se viene</h2>
           <p class="section-sub">
             {upcomingCount === 0

@@ -88,6 +88,7 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
     <Fragment>
       <div class="section-head">
         <div>
+          <span class="kicker">Pizarra del box</span>
           <h2>Workout of the day</h2>
           <p class="section-sub">
             El pizarrón del box: apunta tu score y compárate con el club

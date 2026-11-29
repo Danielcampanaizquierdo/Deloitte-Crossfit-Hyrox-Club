@@ -55,6 +55,17 @@ interface PageData {
   pendingScores: PendingScore[];
 }
 
+const RIBBON_TERMS = [
+  "HYROX",
+  "CrossFit",
+  "Wall Balls",
+  "SkiErg",
+  "Sled Push",
+  "Burpee Broad Jumps",
+  "Rowing",
+  "Farmers Carry",
+];
+
 const toStr = (d: unknown) => d instanceof Date ? d.toISOString() : String(d);
 
 export const handler: Handlers<PageData, State> = {
@@ -314,6 +325,20 @@ export default function Home({ data }: PageProps<PageData>) {
           eventCount={events.length}
           prCount={prs.length}
         />
+        <div class="ribbon" aria-hidden="true">
+          <div class="ribbon-track">
+            {[0, 1].map((k) => (
+              <Fragment key={k}>
+                {RIBBON_TERMS.map((t) => (
+                  <span key={`${k}-${t}`}>
+                    {t}
+                    <i />
+                  </span>
+                ))}
+              </Fragment>
+            ))}
+          </div>
+        </div>
         <TabNavigation pendingCount={pendingCount} isAdmin={isAdmin} />
 
         <section id="events" class="content active">
@@ -335,6 +360,7 @@ export default function Home({ data }: PageProps<PageData>) {
         <section id="results" class="content">
           <div class="section-head">
             <div>
+              <span class="kicker">Competición</span>
               <h2>Nuestras batallas</h2>
               <p class="section-sub">
                 {results.length === 0

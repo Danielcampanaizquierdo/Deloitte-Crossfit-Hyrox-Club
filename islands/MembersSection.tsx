@@ -141,6 +141,7 @@ export default function MembersSection(
     <Fragment>
       <div class="section-head">
         <div>
+          <span class="kicker">Atletas</span>
           <h2>La comunidad</h2>
           <p class="section-sub">
             {members.length} {members.length === 1 ? "atleta" : "atletas"} en el

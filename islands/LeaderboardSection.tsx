@@ -110,6 +110,7 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
     <Fragment>
       <div class="section-head">
         <div>
+          <span class="kicker">Marcas personales</span>
           <h2>PRs del club</h2>
           <p class="section-sub">
             {prs.length} récords · {athletes.size}{" "}

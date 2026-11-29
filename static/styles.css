@@ -626,3 +626,139 @@ html.lenis,html.lenis body{height:auto}
 .card:hover::before,.stat:hover::before,.hero-card:hover::before{opacity:1}
 .card>*,.stat>*,.hero-card>*{position:relative}
 @media(hover:none){.card::before,.stat::before,.hero-card::before{display:none}}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Games layer: clean, spacious, mobile-first. Editorial type in the style
+   of the CrossFit Games graphics: a small wide-tracked label above a heavy
+   condensed headline, outlined numerals, generous air, full-width panels.
+   Same palette: black, #86BC25 and white.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --radius:24px;--radius-sm:12px;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --gutter:20px;
+}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{
+  font-weight:500;font-size:16px;line-height:1.6;letter-spacing:.005em;text-transform:none;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+.wrap{max-width:1120px;padding:20px var(--gutter) 140px}
+@media(min-width:900px){.wrap{padding:32px 40px 120px}}
+
+/* Labels: small, light, very wide tracking. */
+.eyebrow,.kicker,.hero-countdown-label{
+  font-family:var(--font-body);font-weight:500;font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+}
+.kicker{display:block;margin:0 0 12px;color:var(--green)}
+
+/* Body copy: plain sentence case, no rule, comfortable measure. */
+.hero p,.card .muted,.section-sub,.admin-box .muted,.empty-state .muted,.footer-main .muted{
+  border-left:0;padding-left:0;letter-spacing:.005em;line-height:1.65;
+}
+.card .muted,.section-sub{font-size:15px;color:#b3b3b3}
+.section-sub{margin-top:12px}
+
+/* Headlines */
+.section-head{margin-bottom:32px;align-items:flex-end}
+.section-head h2{font-size:clamp(44px,12.5vw,76px);letter-spacing:.015em;line-height:.88}
+.section-head h2::after{width:56px;height:4px;margin-top:18px;background:var(--green)}
+.card h3{font-size:28px;letter-spacing:.03em;line-height:1}
+.hero h1{font-size:clamp(66px,20vw,132px);letter-spacing:.005em;line-height:.84}
+
+/* Topbar: no box, just the crest and a hairline. */
+.topbar{
+  border:0;border-bottom:1px solid var(--line);background:transparent;backdrop-filter:none;
+  border-radius:0;padding:0 0 16px;margin-bottom:24px;
+}
+.crest{width:52px;height:52px}
+.brandtitle{font-size:22px;letter-spacing:.06em}
+.status{display:none!important}
+
+.authbar{margin:0 0 40px;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.authbar-who{margin-right:auto;font-size:14px}
+
+/* Hero */
+.hero{gap:44px;margin-bottom:64px}
+.hero .pill{
+  border:0;background:none;padding:0;margin-bottom:22px;border-radius:0;
+  font-size:12px;letter-spacing:.34em;color:var(--green);
+}
+.hero p{font-size:17px;color:#cfcfcf;max-width:36ch;margin:24px 0 0}
+.actions{margin-top:32px;gap:12px}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:44px 0 0;
+  border-top:1px solid var(--line);padding-top:26px;
+}
+.hero-stats div+div{border-left:1px solid var(--line);padding-left:18px}
+.hero-stats dt{font-family:var(--font-body);font-weight:500;letter-spacing:.3em;font-size:11px}
+.hero-stats dd{
+  font-size:clamp(46px,14vw,80px);margin-top:8px;color:transparent;
+  -webkit-text-stroke:1.5px #fff;letter-spacing:.02em;
+}
+.hero-card{border-radius:var(--radius);padding:16px;background:rgba(255,255,255,.03);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.wordmark,.hero-media{border-radius:16px}
+.hero-next-title{font-size:34px;letter-spacing:.03em}
+.hero-next-meta{font-size:14px;gap:6px}
+.timebox b{font-family:var(--font-display);font-weight:400;letter-spacing:.04em}
+.hero-countdown .timebox b{font-size:44px}
+
+/* Ribbon (from the carousel cover): one green band that drifts. */
+.ribbon{margin:0 calc(var(--gutter) * -1) 72px;overflow:hidden;background:var(--green);color:#000;transform:rotate(-2deg);padding:13px 0}
+.ribbon-track{
+  display:flex;width:max-content;white-space:nowrap;will-change:transform;
+  font-family:var(--font-display);font-size:24px;letter-spacing:.12em;text-transform:uppercase;line-height:1;
+  animation:marquee 34s linear infinite;
+}
+.ribbon-track span{display:inline-flex;align-items:center}
+.ribbon-track i{display:inline-block;width:8px;height:8px;margin:0 28px;background:#000;transform:rotate(45deg)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* Buttons: bigger tap targets, spring on press. */
+.btn{min-height:48px;padding:14px 22px;font-family:var(--font-display);font-size:16px;letter-spacing:.12em;border-radius:var(--radius-sm)}
+.btn-sm{min-height:40px;padding:10px 16px;font-size:14px}
+.btn-lg{min-height:56px;padding:16px 30px;font-size:18px}
+.btn:active:not(:disabled){transform:scale(.97)}
+@media(hover:hover){.btn:hover:not(:disabled){transform:translateY(-2px)}}
+@media(hover:none){.btn:hover:not(:disabled){transform:none}.card:hover{transform:none}.stat:hover{transform:none}}
+
+/* Panels */
+.grid{gap:20px}
+.card,.calendar{border-radius:var(--radius)}
+.card-body{padding:24px;gap:14px}
+.stats{gap:12px;margin-bottom:28px}
+.stat{border-radius:18px;padding:20px 12px}
+.stat b{font-size:40px}
+.filters,.admin-box,.pending{border-radius:var(--radius)}
+.pending-item,.cal-event,.roster li,.profile-prs li{border-radius:14px}
+.empty-state{padding:56px 24px;border-radius:var(--radius)}
+.empty-icon,.lock-icon{display:none}
+.imgph{font-size:0;height:120px}
+
+/* Forms: 16px inputs stop iOS from zooming on focus. */
+.input,textarea,select{font-size:16px;min-height:48px;padding:12px 14px;border-radius:12px}
+.field>span{font-weight:500;font-size:11px;letter-spacing:.2em}
+.section-sub,.meta,.hero-next-meta{font-weight:500}
+.tag,.badge{font-weight:500;letter-spacing:.14em}
+
+/* Floating nav */
+.fab-item{font-family:var(--font-body);font-weight:500;letter-spacing:.14em;font-size:12px;padding:16px 18px;gap:12px}
+.fab-item-icon svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab-btn{transition:transform .35s var(--ease-out),border-color .2s}
+.fab-btn:active{transform:scale(.92)}
+
+/* Modals become bottom sheets on phones. */
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){
+  .modal-back{align-items:flex-end;padding:0}
+  .modal{max-width:none;border-radius:24px 24px 0 0;max-height:92vh;padding:24px 20px 32px;animation:sheetUp .45s var(--ease-out)}
+}
+
+.footer{margin-top:80px;padding-top:32px}
+.footer-links a{font-weight:500;letter-spacing:.2em}
+@media(max-width:560px){
+  .footer-main{flex-direction:column}
+  .cal-title{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.ribbon-track{animation:none}}
