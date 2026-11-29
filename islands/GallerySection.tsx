@@ -48,6 +48,10 @@ export default function GallerySection({ isAdmin, member }: Props) {
   // Upload preset and gallery filter set from a WOD, event or result card.
   const [uploadTarget, setUploadTarget] = useState<Target | null>(null);
   const [filter, setFilter] = useState<Target | null>(null);
+  // Photo being previewed full screen, with the list it can move through.
+  const [viewer, setViewer] = useState<{ list: Item[]; index: number } | null>(
+    null,
+  );
 
   const canUpload = isAdmin || member !== null;
 
@@ -106,11 +110,29 @@ export default function GallerySection({ isAdmin, member }: Props) {
     } else toast("No se pudo eliminar.", "error");
   };
 
+  const openPhoto = (item: Item, review: boolean) => {
+    const list = (review ? pending : shown).filter((i) => i.kind === "photo");
+    setViewer({ list, index: Math.max(0, list.findIndex((i) => i.id === item.id)) });
+  };
+
   const tile = (item: Item, review = false) => (
     <article key={item.id} class="media-card">
       <div class="media-frame">
         {item.kind === "photo"
-          ? <img src={item.url} alt={item.caption || "Foto del club"} loading="lazy" />
+          ? (
+            <button
+              type="button"
+              class="media-open"
+              aria-label="Ver foto a pantalla completa"
+              onClick={() => openPhoto(item, review)}
+            >
+              <img
+                src={item.url}
+                alt={item.caption || "Foto del club"}
+                loading="lazy"
+              />
+            </button>
+          )
           : <video src={item.url} controls preload="metadata" playsInline />}
         {!item.approved && !review && (
           <span class="media-flag">Pendiente de aprobación</span>
@@ -211,6 +233,15 @@ export default function GallerySection({ isAdmin, member }: Props) {
           </div>
         )
         : <div class="media-grid">{shown.map((i) => tile(i))}</div>}
+
+      {viewer && viewer.list.length > 0 && (
+        <Lightbox
+          list={viewer.list}
+          index={viewer.index}
+          onMove={(index) => setViewer({ list: viewer.list, index })}
+          onClose={() => setViewer(null)}
+        />
+      )}
 
       {uploading && (
         <UploadModal
@@ -360,5 +391,117 @@ function UploadModal(
         </button>
       </form>
     </Modal>
+  );
+}
+
+/** Full-screen photo preview. Esc closes, arrow keys or a swipe move between
+ * photos, and tapping outside the picture closes it. */
+function Lightbox(
+  { list, index, onMove, onClose }: {
+    list: Item[];
+    index: number;
+    onMove: (index: number) => void;
+    onClose: () => void;
+  },
+) {
+  const item = list[index];
+  const go = (step: number) =>
+    onMove((index + step + list.length) % list.length);
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft" && list.length > 1) go(-1);
+      else if (e.key === "ArrowRight" && list.length > 1) go(1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [index, list.length]);
+
+  let startX = 0;
+
+  return (
+    <div
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Vista previa de la foto"
+      onClick={onClose}
+      onTouchStart={(e) => {
+        startX = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 50 && list.length > 1) go(dx < 0 ? 1 : -1);
+      }}
+    >
+      <button
+        type="button"
+        class="lightbox-btn lightbox-close"
+        aria-label="Cerrar"
+        onClick={onClose}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      {list.length > 1 && (
+        <button
+          type="button"
+          class="lightbox-btn lightbox-prev"
+          aria-label="Foto anterior"
+          onClick={(e) => {
+            e.stopPropagation();
+            go(-1);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+      )}
+      {list.length > 1 && (
+        <button
+          type="button"
+          class="lightbox-btn lightbox-next"
+          aria-label="Foto siguiente"
+          onClick={(e) => {
+            e.stopPropagation();
+            go(1);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      )}
+      <figure class="lightbox-figure" onClick={(e) => e.stopPropagation()}>
+        <img src={item.url} alt={item.caption || "Foto del club"} />
+        <figcaption>
+          <div>
+            {item.target && (
+              <span class="media-target">
+                {TARGET_LABEL[item.target.type]} · {item.target.label}
+              </span>
+            )}
+            {item.caption && <p class="media-caption">{item.caption}</p>}
+            <small>
+              {item.uploaderName}
+              {list.length > 1 ? ` · ${index + 1} / ${list.length}` : ""}
+            </small>
+          </div>
+          {item.approved && (
+            <a class="btn green btn-sm" href={`/api/media/${item.id}`}>
+              Descargar
+            </a>
+          )}
+        </figcaption>
+      </figure>
+    </div>
   );
 }
