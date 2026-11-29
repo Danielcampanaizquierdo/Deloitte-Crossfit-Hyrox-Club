@@ -22,6 +22,7 @@ const TABS: Tab[] = [
   { id: "wod", label: "WOD" },
   { id: "leaderboard", label: "PRs" },
   { id: "results", label: "Resultados" },
+  { id: "gallery", label: "Galería" },
   { id: "members", label: "Comunidad" },
   { id: "admin", label: "Admin" },
 ];
@@ -36,6 +37,8 @@ const ICON_PATHS: Record<string, string> = {
   leaderboard:
     "M6 4h12v5a6 6 0 0 1-12 0V4zM6 6H3v1a3 3 0 0 0 3 3M18 6h3v1a3 3 0 0 1-3 3M12 15v4M8 21h8",
   results: "M5 22V3M5 4h13l-2 4 2 4H5",
+  gallery:
+    "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 16l-5-5-8 8",
   members:
     "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 4.5a3.5 3.5 0 0 1 0 6.5M22 20c0-2.5-1.5-4.5-4-5.3",
   admin:

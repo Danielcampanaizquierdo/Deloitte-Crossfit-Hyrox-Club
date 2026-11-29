@@ -41,3 +41,39 @@ export async function compressImage(
   }
   throw new Error("La imagen es demasiado grande, prueba con otra más ligera.");
 }
+
+/** Shrinks a picked photo into a JPEG blob for the gallery. Unlike
+ * `compressImage` there is no tiny KV budget here: the file goes to the
+ * bucket, so it keeps a good resolution (long side up to `maxDim`) while still
+ * being a fraction of a phone camera original. Runs in the browser. */
+export async function compressToBlob(
+  file: File,
+  maxDim = 1800,
+  quality = 0.85,
+): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("No se pudo leer la foto."));
+      el.src = url;
+    });
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("El navegador no admite el redimensionado.");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => blob ? resolve(blob) : reject(new Error("No se pudo preparar la foto.")),
+        "image/jpeg",
+        quality,
+      )
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

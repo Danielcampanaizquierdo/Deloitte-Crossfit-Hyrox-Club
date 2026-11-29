@@ -11,6 +11,7 @@ import TabNavigation from "../islands/TabNavigation.tsx";
 import EventsSection, { type EventItem } from "../islands/EventsSection.tsx";
 import LeaderboardSection, { type PRItem } from "../islands/LeaderboardSection.tsx";
 import WodSection, { type WodItem } from "../islands/WodSection.tsx";
+import GallerySection from "../islands/GallerySection.tsx";
 import MembersSection, { type MemberItem } from "../islands/MembersSection.tsx";
 import AdminSection, {
   type PendingEvent,
@@ -413,6 +414,15 @@ export default function Home({ data }: PageProps<PageData>) {
               </article>
             ))}
           </div>
+        </section>
+
+        <section id="gallery" class="content">
+          <GallerySection
+            isAdmin={isAdmin}
+            member={sessionMember
+              ? { id: sessionMember.id, name: sessionMember.name }
+              : null}
+          />
         </section>
 
         <section id="members" class="content">

@@ -22,6 +22,11 @@ import * as $api_events_id_delete from "./routes/api/events/[id]/delete.ts";
 import * as $api_events_id_signup from "./routes/api/events/[id]/signup.ts";
 import * as $api_events_index from "./routes/api/events/index.ts";
 import * as $api_events_upcoming from "./routes/api/events/upcoming.ts";
+import * as $api_media_id_ from "./routes/api/media/[id].ts";
+import * as $api_media_id_approve from "./routes/api/media/[id]/approve.ts";
+import * as $api_media_id_confirm from "./routes/api/media/[id]/confirm.ts";
+import * as $api_media_index from "./routes/api/media/index.ts";
+import * as $api_media_pending from "./routes/api/media/pending.ts";
 import * as $api_members_id_ from "./routes/api/members/[id].ts";
 import * as $api_members_id_approve from "./routes/api/members/[id]/approve.ts";
 import * as $api_members_id_reject from "./routes/api/members/[id]/reject.ts";
@@ -47,6 +52,7 @@ import * as $api_wods_index from "./routes/api/wods/index.ts";
 import * as $index from "./routes/index.tsx";
 import * as $AdminSection from "./islands/AdminSection.tsx";
 import * as $EventsSection from "./islands/EventsSection.tsx";
+import * as $GallerySection from "./islands/GallerySection.tsx";
 import * as $Hero from "./islands/Hero.tsx";
 import * as $LeaderboardSection from "./islands/LeaderboardSection.tsx";
 import * as $MemberAuth from "./islands/MemberAuth.tsx";
@@ -77,6 +83,11 @@ const manifest = {
     "./routes/api/events/[id]/signup.ts": $api_events_id_signup,
     "./routes/api/events/index.ts": $api_events_index,
     "./routes/api/events/upcoming.ts": $api_events_upcoming,
+    "./routes/api/media/[id].ts": $api_media_id_,
+    "./routes/api/media/[id]/approve.ts": $api_media_id_approve,
+    "./routes/api/media/[id]/confirm.ts": $api_media_id_confirm,
+    "./routes/api/media/index.ts": $api_media_index,
+    "./routes/api/media/pending.ts": $api_media_pending,
     "./routes/api/members/[id].ts": $api_members_id_,
     "./routes/api/members/[id]/approve.ts": $api_members_id_approve,
     "./routes/api/members/[id]/reject.ts": $api_members_id_reject,
@@ -104,6 +115,7 @@ const manifest = {
   islands: {
     "./islands/AdminSection.tsx": $AdminSection,
     "./islands/EventsSection.tsx": $EventsSection,
+    "./islands/GallerySection.tsx": $GallerySection,
     "./islands/Hero.tsx": $Hero,
     "./islands/LeaderboardSection.tsx": $LeaderboardSection,
     "./islands/MemberAuth.tsx": $MemberAuth,

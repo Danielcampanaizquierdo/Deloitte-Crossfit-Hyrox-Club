@@ -8,6 +8,7 @@ import {
   verifyMemberSession,
 } from "../lib/session.ts";
 import { rejectUntrustedApiMutation } from "../lib/requestSecurity.ts";
+import { b2Origin } from "../lib/b2.ts";
 import { adminService } from "../services/adminService.ts";
 import { memberService } from "../services/memberService.ts";
 import { State } from "../types/State.ts";
@@ -37,17 +38,25 @@ function responseSetsCookie(response: Response, name: string): boolean {
 // hydration/state <script> and the app relies on inline style="..." attributes,
 // so script-src/style-src must allow 'unsafe-inline'. The hardening value is in
 // frame-ancestors/object-src/base-uri, which do not interfere with hydration.
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+// The gallery files live in a private bucket and are shown and uploaded
+// through short-lived signed URLs, so that one origin is added when the
+// bucket is configured.
+function contentSecurityPolicy(): string {
+  const bucket = b2Origin();
+  const extra = bucket ? ` ${bucket}` : "";
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data:${extra}`,
+    `media-src 'self'${extra}`,
+    "font-src 'self' data:",
+    `connect-src 'self'${extra}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
 
 // These are safe on every response, including static assets, and never conflict
 // with what Fresh route handlers set.
@@ -131,7 +140,7 @@ export async function handler(
     }
   }
   if (!response.headers.has(CSP_HEADER_NAME)) {
-    response.headers.set(CSP_HEADER_NAME, CONTENT_SECURITY_POLICY);
+    response.headers.set(CSP_HEADER_NAME, contentSecurityPolicy());
   }
 
   // Any representation may differ when a session cookie is present. This is
