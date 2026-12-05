@@ -7,6 +7,8 @@ import { toast } from "../lib/toast.ts";
 import { emit, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
 import MediaLinks from "./MediaLinks.tsx";
+import Ranking from "../components/Ranking.tsx";
+import MoreMenu from "../components/MoreMenu.tsx";
 import {
   formatCalendarDate,
   formatSeconds,
@@ -21,6 +23,8 @@ import {
 
 export interface WodScoreItem {
   id: string;
+  athleteId?: string;
+  avatarId?: string;
   memberName: string;
   value: number;
   scaled: boolean;
@@ -115,6 +119,15 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
               ? "Publica el primer WOD y el club podrá registrar sus scores."
               : "Todavía no hay ningún WOD publicado. Vuelve pronto."}
           </p>
+          {isAdmin && (
+            <button
+              type="button"
+              class="btn green"
+              onClick={() => setCreating(true)}
+            >
+              Publicar el primero
+            </button>
+          )}
         </div>
       )}
 
@@ -129,12 +142,31 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
                   </span>
                   <h3>{wod.name}</h3>
                 </div>
+                <div class="card-top-end">
                 <span class="badge">
                   {formatCalendarDate(wod.date, {
                     day: "numeric",
                     month: "short",
                   })}
                 </span>
+                {isAdmin && (
+                  <MoreMenu>
+                    <button
+                      type="button"
+                      class="more-danger"
+                      onClick={() => {
+                        if (
+                          globalThis.confirm(
+                            `¿Eliminar "${wod.name}" y sus scores? No se puede deshacer.`,
+                          )
+                        ) deleteWod(wod);
+                      }}
+                    >
+                      Eliminar WOD
+                    </button>
+                  </MoreMenu>
+                )}
+                </div>
               </div>
 
               <pre class="wod-board">{wod.description}</pre>
@@ -149,22 +181,19 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
               </div>
 
               {wod.scores.length > 0 && (
-                <ol class="wod-scores">
-                  {wod.scores.slice(0, 5).map((s, i) => (
-                    <li key={s.id}>
-                      <span class="rank">
-                        {i < 3 ? MEDALS[i] : `#${i + 1}`}
-                      </span>
-                      <span class="wod-athlete">
-                        {s.memberName}
-                        <span class={`tag ${s.scaled ? "t-scaled" : "t-rx"}`}>
-                          {s.scaled ? "Scaled" : "Rx"}
-                        </span>
-                      </span>
-                      <b>{formatScore(s.value, wod.scoreType)}</b>
-                    </li>
-                  ))}
-                </ol>
+                <Ranking
+                  higherBetter={wod.scoreType !== "time"}
+                  formatGap={(gap) => formatScore(gap, wod.scoreType)}
+                  entries={wod.scores.map((s) => ({
+                    key: s.id,
+                    name: s.memberName,
+                    value: s.value,
+                    shown: formatScore(s.value, wod.scoreType),
+                    photoId: s.avatarId,
+                    tag: s.scaled ? "Scaled" : "Rx",
+                    mine: !!member && !!s.athleteId && s.athleteId === member.id,
+                  }))}
+                />
               )}
 
               <MediaLinks type="wod" id={wod.id} label={wod.name} />
@@ -177,15 +206,6 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
                 >
                   Registrar mi score
                 </button>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    class="btn red"
-                    onClick={() => deleteWod(wod)}
-                  >
-                    Eliminar
-                  </button>
-                )}
               </div>
             </div>
           </article>

@@ -29,6 +29,7 @@ import * as $api_media_index from "./routes/api/media/index.ts";
 import * as $api_media_pending from "./routes/api/media/pending.ts";
 import * as $api_members_id_ from "./routes/api/members/[id].ts";
 import * as $api_members_id_approve from "./routes/api/members/[id]/approve.ts";
+import * as $api_members_id_avatar from "./routes/api/members/[id]/avatar.ts";
 import * as $api_members_id_purge from "./routes/api/members/[id]/purge.ts";
 import * as $api_members_id_reject from "./routes/api/members/[id]/reject.ts";
 import * as $api_members_id_reset_password from "./routes/api/members/[id]/reset-password.ts";
@@ -57,6 +58,7 @@ import * as $AdminSection from "./islands/AdminSection.tsx";
 import * as $EventsSection from "./islands/EventsSection.tsx";
 import * as $GallerySection from "./islands/GallerySection.tsx";
 import * as $Hero from "./islands/Hero.tsx";
+import * as $JoinButtons from "./islands/JoinButtons.tsx";
 import * as $LeaderboardSection from "./islands/LeaderboardSection.tsx";
 import * as $MediaLinks from "./islands/MediaLinks.tsx";
 import * as $MemberAuth from "./islands/MemberAuth.tsx";
@@ -94,9 +96,11 @@ const manifest = {
     "./routes/api/media/pending.ts": $api_media_pending,
     "./routes/api/members/[id].ts": $api_members_id_,
     "./routes/api/members/[id]/approve.ts": $api_members_id_approve,
+    "./routes/api/members/[id]/avatar.ts": $api_members_id_avatar,
     "./routes/api/members/[id]/purge.ts": $api_members_id_purge,
     "./routes/api/members/[id]/reject.ts": $api_members_id_reject,
-    "./routes/api/members/[id]/reset-password.ts": $api_members_id_reset_password,
+    "./routes/api/members/[id]/reset-password.ts":
+      $api_members_id_reset_password,
     "./routes/api/members/index.ts": $api_members_index,
     "./routes/api/members/pending.ts": $api_members_pending,
     "./routes/api/members/purge.ts": $api_members_purge,
@@ -124,6 +128,7 @@ const manifest = {
     "./islands/EventsSection.tsx": $EventsSection,
     "./islands/GallerySection.tsx": $GallerySection,
     "./islands/Hero.tsx": $Hero,
+    "./islands/JoinButtons.tsx": $JoinButtons,
     "./islands/LeaderboardSection.tsx": $LeaderboardSection,
     "./islands/MediaLinks.tsx": $MediaLinks,
     "./islands/MemberAuth.tsx": $MemberAuth,

@@ -29,6 +29,8 @@ const TABS: Tab[] = [
 ];
 
 const IDS = TABS.map((t) => t.id);
+/** Sections that stay on the phone bar; the rest go under "Más". */
+const PRIMARY = ["home", "events", "wod", "leaderboard"];
 
 // Line icons (inline SVG drawn with currentColor, so they follow the palette).
 const ICON_PATHS: Record<string, string> = {
@@ -162,7 +164,7 @@ export default function TabNavigation(
           menuRef.current?.querySelectorAll<HTMLButtonElement>(".fab-item") ??
             [],
         ),
-      ].filter((el): el is HTMLElement => el !== null);
+      ].filter((el): el is HTMLButtonElement => el !== null);
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -208,6 +210,11 @@ export default function TabNavigation(
   };
 
   const visibleTabs = TABS.filter((tab) => tab.id !== "admin" || isAdmin);
+  const badgeFor = (id: string) =>
+    id === "admin" ? pending : id === "wod" ? unseenWods : 0;
+  const secondary = visibleTabs.filter((t) => !PRIMARY.includes(t.id));
+  const moreActive = secondary.some((t) => t.id === active);
+  const moreBadge = secondary.reduce((n, t) => n + badgeFor(t.id), 0);
 
   return (
     <Fragment>
@@ -217,17 +224,14 @@ export default function TabNavigation(
         aria-hidden="true"
       />
 
+      {/* Phone: the secondary sections open as a sheet above the bar. */}
       <nav
         ref={menuRef}
         class={`fab-menu ${open ? "is-open" : ""}`}
-        aria-label="Secciones del club"
+        aria-label="Más secciones del club"
       >
-        {visibleTabs.map((tab) => {
-          const badge = tab.id === "admin"
-            ? pending
-            : tab.id === "wod"
-            ? unseenWods
-            : 0;
+        {secondary.map((tab) => {
+          const badge = badgeFor(tab.id);
           return (
             <button
               key={tab.id}
@@ -247,26 +251,43 @@ export default function TabNavigation(
         })}
       </nav>
 
-      <div class="fab-wrap">
+      {/* Always-visible section bar: bottom of the screen on phones (thumb
+          reach), a row under the header on wide screens. */}
+      <nav class="tabbar" aria-label="Secciones del club">
+        {visibleTabs.map((tab) => {
+          const badge = badgeFor(tab.id);
+          const isPrimary = PRIMARY.includes(tab.id);
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              class={`tab ${isPrimary ? "" : "tab-secondary"} ${
+                active === tab.id ? "is-active" : ""
+              }`}
+              aria-current={active === tab.id ? "page" : undefined}
+              onClick={() => select(tab.id)}
+            >
+              <Icon id={tab.id} />
+              <span>{tab.label}</span>
+              {badge > 0 && <span class="tab-badge">{badge}</span>}
+            </button>
+          );
+        })}
         <button
           ref={fabRef}
           type="button"
-          class={`fab-btn ${open ? "is-open" : ""}`}
+          class={`tab tab-more ${moreActive || open ? "is-active" : ""}`}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={open ? "Cerrar navegación" : "Abrir navegación"}
           onClick={() => setOpen((v) => !v)}
         >
-          <span class="fab-ring" aria-hidden="true" />
-          <img class="fab-shield" src="/images/escudo.png" alt="" />
-          <span class="fab-close" aria-hidden="true">✕</span>
-          {pending + unseenWods > 0 && (
-            <span class="fab-badge" aria-hidden="true">
-              {pending + unseenWods}
-            </span>
-          )}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h.01M12 12h.01M19 12h.01" />
+          </svg>
+          <span>Más</span>
+          {moreBadge > 0 && <span class="tab-badge">{moreBadge}</span>}
         </button>
-      </div>
+      </nav>
     </Fragment>
   );
 }

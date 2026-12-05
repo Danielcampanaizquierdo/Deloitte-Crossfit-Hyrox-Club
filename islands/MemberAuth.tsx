@@ -17,13 +17,15 @@ interface Props {
   member: SessionMember | null;
   /** An administrator is logged in (no member profile). */
   isAdmin?: boolean;
+  /** Large centred actions for the logged-out access screen. */
+  gate?: boolean;
 }
 
 /** Account bar: who is logged in, plus the log-in and sign-up forms.
  *
  * Owns both forms so any island can ask for them over the bus rather than
  * duplicating them. */
-export default function MemberAuth({ member, isAdmin = false }: Props) {
+export default function MemberAuth({ member, isAdmin = false, gate = false }: Props) {
   const [mode, setMode] = useState<
     "login" | "register" | "change-password" | "edit-profile" | null
   >(null);
@@ -50,7 +52,7 @@ export default function MemberAuth({ member, isAdmin = false }: Props) {
 
   return (
     <Fragment>
-      <div class="authbar">
+      <div class={gate ? "authbar gate-actions actions" : "authbar"}>
         {member
           ? (
             <Fragment>
@@ -105,17 +107,17 @@ export default function MemberAuth({ member, isAdmin = false }: Props) {
             <Fragment>
               <button
                 type="button"
-                class="btn ghost btn-sm"
-                onClick={() => setMode("login")}
+                class={gate ? "btn green btn-lg" : "btn ghost btn-sm"}
+                onClick={() => setMode(gate ? "register" : "login")}
               >
-                Iniciar sesión
+                {gate ? "Reservar" : "Iniciar sesión"}
               </button>
               <button
                 type="button"
-                class="btn green btn-sm"
-                onClick={() => setMode("register")}
+                class={gate ? "btn dark btn-lg" : "btn green btn-sm"}
+                onClick={() => setMode(gate ? "login" : "register")}
               >
-                Crear cuenta
+                {gate ? "Iniciar sesión" : "Crear cuenta"}
               </button>
             </Fragment>
           )}
@@ -544,6 +546,84 @@ function LoginModal(
   );
 }
 
+/** Round photo slot for the sign-up form: tap to choose or take a photo. The
+ * photo is optional and is shrunk in the browser before it is sent. */
+function AvatarPicker(
+  { name, value, onChange }: {
+    name: string;
+    value: string;
+    onChange: (dataUri: string) => void;
+  },
+) {
+  const [processing, setProcessing] = useState(false);
+
+  const pick = async (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Selecciona un archivo de imagen.", "error");
+      input.value = "";
+      return;
+    }
+    setProcessing(true);
+    try {
+      onChange(await compressImage(file));
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : "No se pudo cargar la foto.",
+        "error",
+      );
+    } finally {
+      setProcessing(false);
+      input.value = "";
+    }
+  };
+
+  return (
+    <div class="avatar-picker">
+      <label class="avatar-slot">
+        <span class="pic pic-xl" aria-hidden="true">
+          {value
+            ? <img src={value} alt="" />
+            : <span>{name.trim().charAt(0).toUpperCase() || "+"}</span>}
+        </span>
+        <span class="avatar-cam" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />
+          </svg>
+        </span>
+        <input
+          type="file"
+          accept="image/*"
+          disabled={processing}
+          onChange={pick}
+          aria-label="Elegir foto de perfil"
+        />
+      </label>
+      <div class="avatar-copy">
+        <b>Foto de perfil <em>(opcional)</em></b>
+        <small>
+          {processing
+            ? "Procesando imagen…"
+            : value
+            ? "Así te verá el club en los rankings."
+            : "Para que el club te reconozca en los rankings."}
+        </small>
+        {value && (
+          <button
+            type="button"
+            class="linkbtn"
+            onClick={() => onChange("")}
+          >
+            Quitar foto
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RegisterModal(
   { onClose, onSwitch }: { onClose: () => void; onSwitch: () => void },
 ) {
@@ -555,6 +635,7 @@ function RegisterModal(
   const [goal, setGoal] = useState("crossfit");
   const [location, setLocation] = useState("Madrid");
   const [bio, setBio] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [loading, setLoading] = useState(false);
 
   const submit = async (e: Event) => {
@@ -580,6 +661,7 @@ function RegisterModal(
           goal,
           location: location.trim(),
           bio: bio.trim() || undefined,
+          avatar: avatar || undefined,
         }),
       });
       if (res.ok) {
@@ -607,6 +689,7 @@ function RegisterModal(
       onClose={onClose}
     >
       <form class="form" onSubmit={submit}>
+        <AvatarPicker name={name} value={avatar} onChange={setAvatar} />
         <label class="field">
           <span>Nombre</span>
           <input

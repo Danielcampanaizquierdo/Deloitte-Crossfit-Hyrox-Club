@@ -200,7 +200,7 @@ export default function MembersSection(
         </div>
       </div>
 
-      <div class="stats">
+      <div class={`stats stats-${stats.length}`}>
         {stats.map((s) => (
           <div key={s.label} class="stat">
             <small>{s.label}</small>
@@ -213,7 +213,7 @@ export default function MembersSection(
         <input
           class="input"
           type="search"
-          placeholder="Buscar por nombre, ciudad u objetivo…"
+          placeholder="Buscar atleta…"
           aria-label="Buscar miembro"
           value={search}
           onInput={(e) => setSearch((e.target as HTMLInputElement).value)}

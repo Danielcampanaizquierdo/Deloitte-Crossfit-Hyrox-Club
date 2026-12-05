@@ -12,19 +12,19 @@ const LINKS: [string, string][] = [
   ["#members", "Comunidad"],
 ];
 
-export default function Footer() {
+export default function Footer({ locked = false }: { locked?: boolean }) {
   return (
     <footer class="footer">
       <div class="footer-main">
         <div>
           <div class="brandtitle">Deloitte CrossFit HYROX Club</div>
-          <p class="muted">Madrid · Train hard. Progress together.</p>
+          {!locked && <p class="muted">Madrid · Train hard. Progress together.</p>}
         </div>
-        <nav class="footer-links" aria-label="Enlaces del club">
+        {!locked && <nav class="footer-links" aria-label="Enlaces del club">
           {LINKS.map(([href, label]) => (
             <a key={href} href={href}>{label}</a>
           ))}
-        </nav>
+        </nav>}
       </div>
       <div class="footer-legal">
         © {new Date().getFullYear()} Deloitte CrossFit & HYROX Club

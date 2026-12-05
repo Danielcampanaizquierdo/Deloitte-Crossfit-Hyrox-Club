@@ -3,7 +3,7 @@
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
-import Countdown from "../components/Countdown.tsx";
+import MoreMenu from "../components/MoreMenu.tsx";
 import { toast } from "../lib/toast.ts";
 import { compressImage } from "../lib/imageCompress.ts";
 import { isoToLocalDateTime, localDateTimeToIso } from "../lib/movements.ts";
@@ -224,11 +224,29 @@ export default function EventsSection(
   ];
 
   const today = new Date();
-  const selectedEvents = selectedDay
-    ? (eventsByDay.get(dayKey(selectedDay)) ?? []).sort((a, b) =>
-      new Date(a.date).getTime() - new Date(b.date).getTime()
-    )
-    : [];
+  const todayStart = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  ).getTime();
+  const byTime = (a: EventItem, b: EventItem) =>
+    new Date(a.date).getTime() - new Date(b.date).getTime();
+  const monthEvents = events.filter((ev) => {
+    const d = new Date(ev.date);
+    return d.getFullYear() === month.getFullYear() &&
+      d.getMonth() === month.getMonth();
+  }).sort(byTime);
+  const legendTypes = [
+    ...new Set(
+      monthEvents.map((ev) => ev.type).filter((t): t is string =>
+        !!t && t in EVENT_TYPES
+      ),
+    ),
+  ];
+  // The agenda lists the chosen day, or the whole month when none is chosen.
+  const agenda = selectedDay
+    ? [...(eventsByDay.get(dayKey(selectedDay)) ?? [])].sort(byTime)
+    : monthEvents;
 
   return (
     <Fragment>
@@ -295,6 +313,17 @@ export default function EventsSection(
                   ? "Cuando pase el primer evento aparecerá aquí."
                   : "Vuelve pronto: el club publica sesiones cada semana."}
               </p>
+              {timeFilter === "upcoming" && events.some((e) =>
+                new Date(e.date).getTime() < now
+              ) && (
+                <button
+                  type="button"
+                  class="btn dark"
+                  onClick={() => setTimeFilter("past")}
+                >
+                  Ver eventos pasados
+                </button>
+              )}
             </div>
           )}
 
@@ -325,6 +354,7 @@ export default function EventsSection(
                       )}
                       <h3>{ev.title}</h3>
                     </div>
+                    <div class="card-top-end">
                     <span class={`badge ${full ? "badge-full" : ""}`}>
                       {full
                         ? "Completo"
@@ -332,6 +362,36 @@ export default function EventsSection(
                           ev.attendees === 1 ? "apuntado" : "apuntados"
                         }`}
                     </span>
+                    {((!past && member) || isAdmin) && (
+                    <MoreMenu>
+                      {!past && member && (
+                        <button type="button" onClick={() => setCancelling(ev)}>
+                          Cancelar mi reserva
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button type="button" onClick={() => setEditing(ev)}>
+                          Editar evento
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          class="more-danger"
+                          onClick={() => {
+                            if (
+                              globalThis.confirm(
+                                `¿Eliminar "${ev.title}"? No se puede deshacer.`,
+                              )
+                            ) deleteEvent(ev);
+                          }}
+                        >
+                          Eliminar evento
+                        </button>
+                      )}
+                    </MoreMenu>
+                  )}
+                    </div>
                   </div>
 
                   <div class="meta">
@@ -350,10 +410,6 @@ export default function EventsSection(
                         )
                         : <span>📍 {ev.location}</span>)}
                   </div>
-
-                  {!past && (
-                    <Countdown targetDate={ev.date} className="mini-count" />
-                  )}
 
                   {ev.description && <p class="muted">{ev.description}</p>}
 
@@ -394,33 +450,6 @@ export default function EventsSection(
                       Quién va ({ev.attendees})
                     </button>
                     <MediaLinks type="event" id={ev.id} label={ev.title} />
-                    {!past && member && (
-                      <button
-                        type="button"
-                        class="btn ghost"
-                        onClick={() => setCancelling(ev)}
-                      >
-                        Cancelar mi reserva
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        class="btn dark"
-                        onClick={() => setEditing(ev)}
-                      >
-                        Editar
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        class="btn red"
-                        onClick={() => deleteEvent(ev)}
-                      >
-                        Eliminar
-                      </button>
-                    )}
                   </div>
                 </div>
               </article>
@@ -447,17 +476,13 @@ export default function EventsSection(
             </button>
             <div class="cal-title">
               <h3>{MONTHS[month.getMonth()]} {month.getFullYear()}</h3>
-              <button
-                type="button"
-                class="btn ghost cal-today"
-                onClick={() => {
-                  const n = new Date();
-                  setMonth(new Date(n.getFullYear(), n.getMonth(), 1));
-                  setSelectedDay(n);
-                }}
-              >
-                Hoy
-              </button>
+              <span class="cal-count">
+                {monthEvents.length === 0
+                  ? "Sin sesiones"
+                  : `${monthEvents.length} ${
+                    monthEvents.length === 1 ? "sesión" : "sesiones"
+                  }`}
+              </span>
             </div>
             <button
               type="button"
@@ -480,6 +505,7 @@ export default function EventsSection(
               if (!date) return <div key={`b${idx}`} class="cal-cell empty" />;
 
               const dayEvents = eventsByDay.get(dayKey(date)) ?? [];
+              const isPast = date.getTime() < todayStart;
               const classes = [
                 "cal-cell",
                 isSameDay(date, today) ? "is-today" : "",
@@ -487,6 +513,7 @@ export default function EventsSection(
                   ? "is-selected"
                   : "",
                 dayEvents.length > 0 ? "has-events" : "",
+                isPast ? "is-past-day" : "",
               ].filter(Boolean).join(" ");
 
               return (
@@ -494,67 +521,121 @@ export default function EventsSection(
                   key={dayKey(date)}
                   type="button"
                   class={classes}
+                  aria-pressed={!!selectedDay && isSameDay(date, selectedDay)}
                   aria-label={`${date.getDate()} de ${
                     MONTHS[date.getMonth()]
-                  }, ${dayEvents.length} eventos`}
-                  onClick={() => setSelectedDay(date)}
+                  }, ${dayEvents.length} ${
+                    dayEvents.length === 1 ? "sesión" : "sesiones"
+                  }`}
+                  onClick={() =>
+                    setSelectedDay(
+                      selectedDay && isSameDay(date, selectedDay)
+                        ? null
+                        : date,
+                    )}
                 >
                   <span class="day">{date.getDate()}</span>
-                  <span class="cal-chips">
-                    {dayEvents.slice(0, 2).map((ev) => (
-                      <span
-                        key={ev.id}
-                        class={`event-chip ${
-                          ev.type ? EVENT_TYPES[ev.type]?.cls ?? "" : ""
-                        }`}
-                      >
-                        {ev.title}
-                      </span>
-                    ))}
-                    {dayEvents.length > 2 && (
-                      <span class="cal-more">+{dayEvents.length - 2}</span>
-                    )}
-                  </span>
+                  {dayEvents.length > 0 && (
+                    <span class="cal-dots" aria-hidden="true">
+                      {dayEvents.slice(0, 3).map((ev) => (
+                        <i
+                          key={ev.id}
+                          class={`cal-dot ${
+                            ev.type ? EVENT_TYPES[ev.type]?.cls ?? "" : ""
+                          }`}
+                        />
+                      ))}
+                    </span>
+                  )}
+                  {dayEvents[0] && (
+                    <span class="cal-first">
+                      {new Date(dayEvents[0].date).toLocaleTimeString("es-ES", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      {dayEvents[0].title}
+                      {dayEvents.length > 1 && (
+                        <b class="cal-more">+{dayEvents.length - 1}</b>
+                      )}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <div class="cal-detail">
-            {!selectedDay && (
-              <p class="muted">
-                Selecciona un día para ver sus sesiones y reservar plaza.
-              </p>
-            )}
-            {selectedDay && selectedEvents.length === 0 && (
-              <p class="muted">
-                Nada programado el {selectedDay.toLocaleDateString("es-ES", {
+          {legendTypes.length > 0 && (
+            <ul class="cal-legend" aria-label="Tipos de sesión">
+              {legendTypes.map((t) => (
+                <li key={t}>
+                  <i class={`cal-dot ${EVENT_TYPES[t].cls}`} />
+                  {EVENT_TYPES[t].label}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div class="cal-agenda-head">
+            <h4>
+              {selectedDay
+                ? selectedDay.toLocaleDateString("es-ES", {
+                  weekday: "long",
                   day: "numeric",
                   month: "long",
-                })}.
+                })
+                : `Agenda de ${MONTHS[month.getMonth()].toLowerCase()}`}
+            </h4>
+            {selectedDay && (
+              <button
+                type="button"
+                class="linkbtn"
+                onClick={() => setSelectedDay(null)}
+              >
+                Ver todo el mes
+              </button>
+            )}
+          </div>
+
+          <div class="agenda">
+            {agenda.length === 0 && (
+              <p class="muted agenda-empty">
+                {selectedDay
+                  ? "Nada programado este día."
+                  : "No hay sesiones este mes."}
               </p>
             )}
-            {selectedEvents.map((ev) => {
+            {agenda.map((ev) => {
+              const d = new Date(ev.date);
               const left = spotsLeft(ev);
-              const past = new Date(ev.date).getTime() < now;
+              const past = d.getTime() < now;
+              const meta = ev.type ? EVENT_TYPES[ev.type] : undefined;
               return (
-                <div key={ev.id} class="cal-event">
-                  <div>
-                    <b>{ev.title}</b>
-                    <div class="meta">
-                      <span>
-                        🕘 {new Date(ev.date).toLocaleTimeString("es-ES", {
+                <div key={ev.id} class={`agenda-item ${past ? "is-past" : ""}`}>
+                  <div class="agenda-date" aria-hidden="true">
+                    <small>
+                      {d.toLocaleDateString("es-ES", { weekday: "short" })}
+                    </small>
+                    <b>{d.getDate()}</b>
+                  </div>
+                  <div class="agenda-main">
+                    <div class="agenda-top">
+                      {meta && <span class={`tag ${meta.cls}`}>{meta.label}</span>}
+                      <span class="agenda-time">
+                        {d.toLocaleTimeString("es-ES", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </span>
+                    </div>
+                    <b class="agenda-title">{ev.title}</b>
+                    <span class="agenda-meta">
                       {ev.location && <span>📍 {ev.location}</span>}
                       {left !== null && (
-                        <span>
-                          {left === 0 ? "Completo" : `${left} plazas`}
+                        <span class={left === 0 ? "is-full" : ""}>
+                          {left === 0 ? "Completo" : `${left} plazas libres`}
                         </span>
                       )}
-                    </div>
+                    </span>
                   </div>
                   {!past && (
                     <button

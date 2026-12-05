@@ -9,7 +9,7 @@ import {
 } from "../lib/session.ts";
 import { rejectUntrustedApiMutation } from "../lib/requestSecurity.ts";
 import { b2Origin } from "../lib/b2.ts";
-import { adminService } from "../services/adminService.ts";
+import { adminService, ensureInitialAdmin } from "../services/adminService.ts";
 import { memberService } from "../services/memberService.ts";
 import { State } from "../types/State.ts";
 
@@ -74,6 +74,20 @@ const SECURITY_HEADERS: Record<string, string> = {
 // with zero securitypolicyviolation events under this policy.
 const CSP_HEADER_NAME = "Content-Security-Policy";
 
+/** Local design-review shortcut: with DEV_PREVIEW=1 in .env.local, requests
+ * that really originate from this machine are treated as the initial admin so
+ * the whole site can be inspected without logging in. Three independent
+ * guards keep it out of production: the variable must be set (it never is on
+ * a deployment), the process must not be running on Deno Deploy, and the TCP
+ * peer must be loopback (the Host header alone is client-controlled). */
+function isLocalPreview(ctx: MiddlewareHandlerContext<State>): boolean {
+  if (Deno.env.get("DEV_PREVIEW") !== "1") return false;
+  if (Deno.env.get("DENO_DEPLOYMENT_ID")) return false;
+  const peer = (ctx as { remoteAddr?: { hostname?: string } }).remoteAddr
+    ?.hostname;
+  return peer === "127.0.0.1" || peer === "::1" || peer === "localhost";
+}
+
 export async function handler(
   req: Request,
   ctx: MiddlewareHandlerContext<State>,
@@ -101,6 +115,9 @@ export async function handler(
     admin = null;
   } else if (adminId && !admin) {
     await revokeAllAdminSessions(adminId);
+  }
+  if (!admin && !adminId && !memberId && isLocalPreview(ctx)) {
+    admin = await ensureInitialAdmin();
   }
   ctx.state.admin = admin;
   ctx.state.isAdmin = admin !== null;
@@ -149,9 +166,16 @@ export async function handler(
   if (req.method === "GET" || req.method === "HEAD") {
     appendVary(response.headers, "Cookie");
   }
+  // Profile photos are private to logged-in members but safe to keep in the
+  // browser cache for a few minutes, so rankings don't refetch them.
+  const isAvatar = /^\/api\/members\/[^/]+\/avatar$/.test(
+    new URL(req.url).pathname,
+  );
   if (
-    req.method !== "GET" && req.method !== "HEAD" ||
-    hadAdminCookie || hadMemberCookie || admin || member
+    !isAvatar && (
+      req.method !== "GET" && req.method !== "HEAD" ||
+      hadAdminCookie || hadMemberCookie || admin || member
+    )
   ) {
     response.headers.set("Cache-Control", "private, no-store");
   }

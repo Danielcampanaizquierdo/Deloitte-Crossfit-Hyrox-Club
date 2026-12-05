@@ -230,6 +230,15 @@ export default function GallerySection({ isAdmin, member }: Props) {
                   : "Sube la primera foto o vídeo de un entreno."
                 : "Cuando el club suba fotos, aparecerán aquí."}
             </p>
+            {canUpload && (
+              <button
+                type="button"
+                class="btn green"
+                onClick={() => setUploading(true)}
+              >
+                Subir la primera
+              </button>
+            )}
           </div>
         )
         : <div class="media-grid">{shown.map((i) => tile(i))}</div>}

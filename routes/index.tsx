@@ -8,6 +8,7 @@ import Footer from "../components/Footer.tsx";
 import Hero from "../islands/Hero.tsx";
 import MemberAuth, { type SessionMember } from "../islands/MemberAuth.tsx";
 import TabNavigation from "../islands/TabNavigation.tsx";
+import JoinButtons from "../islands/JoinButtons.tsx";
 import EventsSection, { type EventItem } from "../islands/EventsSection.tsx";
 import LeaderboardSection, { type PRItem } from "../islands/LeaderboardSection.tsx";
 import WodSection, { type WodItem } from "../islands/WodSection.tsx";
@@ -107,6 +108,12 @@ export const handler: Handlers<PageData, State> = {
       ? await wodService.getPendingScores()
       : [];
 
+    // Members who have a profile photo; rankings load it from
+    // /api/members/:id/avatar only for these ids.
+    const withPhoto = new Set(
+      allMembers.filter((m) => m.avatar && m.approved).map((m) => m.id),
+    );
+
     const events: EventItem[] = allEvents
       .filter((e) => e.approved)
       .map((e) => ({
@@ -127,6 +134,9 @@ export const handler: Handlers<PageData, State> = {
       .map((p) => ({
         id: p.id,
         athleteId: p.memberId || p.memberName.trim().toLowerCase(),
+        avatarId: p.memberId && withPhoto.has(p.memberId)
+          ? p.memberId
+          : undefined,
         memberName: p.memberName,
         movement: p.movement,
         weight: p.weight,
@@ -144,6 +154,10 @@ export const handler: Handlers<PageData, State> = {
       scoreType: w.scoreType,
       scores: w.scores.map((s) => ({
         id: s.id,
+        athleteId: s.memberId,
+        avatarId: s.memberId && withPhoto.has(s.memberId)
+          ? s.memberId
+          : undefined,
         memberName: s.memberName,
         value: s.value,
         scaled: s.scaled,
@@ -321,6 +335,11 @@ export default function Home({ data }: PageProps<PageData>) {
       <div class="wrap">
         <Topbar />
         <MemberAuth member={sessionMember} isAdmin={isAdmin} />
+        <TabNavigation
+          pendingCount={pendingCount}
+          isAdmin={isAdmin}
+          wodIds={wods.map((w) => w.id)}
+        />
         <section id="home" class="content active">
           <Hero
             nextEvent={nextEvent}
@@ -343,11 +362,6 @@ export default function Home({ data }: PageProps<PageData>) {
             </div>
           </div>
         </section>
-        <TabNavigation
-          pendingCount={pendingCount}
-          isAdmin={isAdmin}
-          wodIds={wods.map((w) => w.id)}
-        />
 
         <section id="events" class="content">
           <EventsSection
@@ -393,16 +407,14 @@ export default function Home({ data }: PageProps<PageData>) {
           <div class="grid cards3">
             {results.map((r) => (
               <article key={r.id} class="card result-card">
-                {r.photoUrl
-                  ? (
-                    <img
-                      class="result-photo"
-                      src={r.photoUrl}
-                      alt={r.name}
-                      loading="lazy"
-                    />
-                  )
-                  : <div class="imgph" aria-hidden="true">🏅</div>}
+                {r.photoUrl && (
+                  <img
+                    class="result-photo"
+                    src={r.photoUrl}
+                    alt={r.name}
+                    loading="lazy"
+                  />
+                )}
                 <div class="card-body">
                   <div class="eyebrow">
                     {formatCalendarDate(r.date, {
@@ -456,6 +468,47 @@ export default function Home({ data }: PageProps<PageData>) {
   );
 }
 
+const GATE_PERKS: { icon: string; title: string; text: string }[] = [
+  {
+    icon: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9.5 2h5",
+    title: "WOD del día",
+    text: "Qué toca hoy en el pizarrón y tu score frente al club.",
+  },
+  {
+    icon:
+      "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
+    title: "Eventos y reservas",
+    text: "Apúntate a los entrenos y mira quién va contigo.",
+  },
+  {
+    icon:
+      "M6 4h12v5a6 6 0 0 1-12 0V4zM6 6H3v1a3 3 0 0 0 3 3M18 6h3v1a3 3 0 0 1-3 3M12 15v4M8 21h8",
+    title: "PRs y rankings",
+    text: "Tus marcas comparadas con las del club, con podio.",
+  },
+  {
+    icon:
+      "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 16l-5-5-8 8",
+    title: "Resultados y fotos",
+    text: "Competiciones, crónicas y la galería del club.",
+  },
+];
+
+const GATE_STEPS: { title: string; text: string }[] = [
+  {
+    title: "Crea tu cuenta",
+    text: "Nombre, email y, si quieres, una foto para los rankings.",
+  },
+  {
+    title: "Un admin la aprueba",
+    text: "El club es solo para miembros, así que alguien la revisa.",
+  },
+  {
+    title: "Reserva y entrena",
+    text: "Entras, te apuntas a la próxima sesión y empiezas a sumar marcas.",
+  },
+];
+
 function LockedPage() {
   return (
     <Fragment>
@@ -468,17 +521,94 @@ function LockedPage() {
         <script src="/vendor/lenis.min.js" defer></script>
         <script src="/motion.js" defer></script>
       </Head>
-      <div class="wrap">
+      <div class="wrap is-gate">
         <Topbar />
-        <div class="admin-box admin-locked">
-          <h2>Acceso solo para miembros</h2>
-          <p class="muted">
-            Inicia sesión para ver el club. Si todavía no tienes cuenta,
-            créala y un administrador la aprobará.
-          </p>
-        </div>
-        <MemberAuth member={null} />
-        <Footer />
+        <main id="main" class="gate">
+          <section class="hero gate-hero">
+            <div class="hero-copy">
+              <h1>
+                Train hard.<br />Progress <span>together.</span>
+              </h1>
+              <p>
+                El punto de encuentro del club: próximos entrenos, reservas,
+                perfiles de miembros, récords personales, WODs y resultados de
+                competición.
+              </p>
+              <MemberAuth member={null} gate />
+            </div>
+
+            <div class="hero-card gate-card" aria-hidden="true">
+              <div class="gate-crest">
+                <span class="gate-glow" />
+                <img
+                  src="/images/escudo-440.webp"
+                  alt=""
+                  width="440"
+                  height="506"
+                />
+              </div>
+            </div>
+          </section>
+
+          <div class="ribbon" aria-hidden="true">
+            <div class="ribbon-track">
+              {[0, 1].map((k) => (
+                <Fragment key={k}>
+                  {RIBBON_TERMS.map((t) => (
+                    <span key={`${k}-${t}`}>
+                      {t}
+                      <i />
+                    </span>
+                  ))}
+                </Fragment>
+              ))}
+            </div>
+          </div>
+
+          <section class="gate-block" aria-labelledby="gate-inside">
+            <p class="kicker gate-reveal">Dentro del club</p>
+            <h2 id="gate-inside" class="gate-h2 gate-reveal">
+              Todo lo que pasa en el box, en un solo sitio
+            </h2>
+            <ul class="gate-perks">
+              {GATE_PERKS.map((p) => (
+                <li key={p.title} class="gate-perk gate-reveal">
+                  <span class="gate-perk-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d={p.icon} />
+                    </svg>
+                  </span>
+                  <b>{p.title}</b>
+                  <span>{p.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="gate-block" aria-labelledby="gate-how">
+            <p class="kicker gate-reveal">Cómo entrar</p>
+            <h2 id="gate-how" class="gate-h2 gate-reveal">
+              Tres pasos y estás dentro
+            </h2>
+            <ol class="gate-steps">
+              {GATE_STEPS.map((st, i) => (
+                <li key={st.title} class="gate-step gate-reveal">
+                  <span class="gate-step-num" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <b>{st.title}</b>
+                    <span>{st.text}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="gate-final gate-reveal">
+            <h2 class="gate-h2">Te esperamos en el próximo entreno</h2>
+            <JoinButtons compact />
+          </section>
+        </main>
+        <Footer locked />
       </div>
     </Fragment>
   );

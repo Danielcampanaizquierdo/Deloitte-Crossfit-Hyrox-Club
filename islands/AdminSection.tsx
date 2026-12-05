@@ -143,7 +143,6 @@ function ModerationPanel(
   const [scores, setScores] = useState(s0);
   const [eventFormOpen, setEventFormOpen] = useState(false);
   const [resultFormOpen, setResultFormOpen] = useState(false);
-  const [logoutLoading, setLogoutLoading] = useState(false);
 
   const total = members.length + prs.length + events.length + results.length +
     scores.length;
@@ -179,23 +178,6 @@ function ModerationPanel(
     }
   };
 
-  const logout = async () => {
-    setLogoutLoading(true);
-    try {
-      const res = await fetch("/api/admin/logout", { method: "POST" });
-      if (res.ok) {
-        globalThis.location.reload();
-        return;
-      }
-      const data = await res.json().catch(() => ({}));
-      toast(data.error ?? "No se pudo cerrar la sesión.", "error");
-    } catch {
-      toast("Error de conexión.", "error");
-    } finally {
-      setLogoutLoading(false);
-    }
-  };
-
   return (
     <Fragment>
       <div class="admin-box">
@@ -225,19 +207,9 @@ function ModerationPanel(
             >
               + Resultado
             </button>
-            <button
-              type="button"
-              class="btn ghost"
-              onClick={logout}
-              disabled={logoutLoading}
-            >
-              {logoutLoading ? "Cerrando…" : "Cerrar sesión"}
-            </button>
           </div>
         </div>
       </div>
-
-      <PurgeByEmail />
 
       <div class="grid cards2">
         <Queue
@@ -397,6 +369,11 @@ function ModerationPanel(
           ))}
         </Queue>
       </div>
+
+      <details class="admin-advanced">
+        <summary>Acciones avanzadas</summary>
+        <PurgeByEmail />
+      </details>
 
       {eventFormOpen && (
         <EventFormModal onClose={() => setEventFormOpen(false)} />

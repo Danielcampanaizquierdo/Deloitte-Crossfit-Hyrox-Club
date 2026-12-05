@@ -6,6 +6,7 @@ import Modal from "../components/Modal.tsx";
 import { toast } from "../lib/toast.ts";
 import { emit, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
+import Ranking from "../components/Ranking.tsx";
 import {
   formatPRValue,
   isHigherBetter,
@@ -22,6 +23,8 @@ import {
 export interface PRItem {
   id: string;
   athleteId: string;
+  /** Set when the athlete has a profile photo to show. */
+  avatarId?: string;
   memberName: string;
   movement: string;
   weight: number;
@@ -42,13 +45,12 @@ const CATEGORIES: (MovementCategory | "Todos")[] = [
   "Cardio",
 ];
 
-const MEDALS = ["🥇", "🥈", "🥉"];
-
 export default function LeaderboardSection({ prs: initial, member }: Props) {
   const [prs] = useState(initial);
   const [category, setCategory] = useState<MovementCategory | "Todos">("Todos");
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
+  const [showAllBoards, setShowAllBoards] = useState(false);
 
   /** A PR is filed under the session's identity, so an account is required. */
   const requestForm = () => {
@@ -105,6 +107,19 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
   }, [prs, category, search]);
 
   const athletes = new Set(prs.map((p) => p.athleteId));
+
+  // With many movements the page gets long, so by default show the boards
+  // that matter to you (the ones where you have a mark), or the busiest few.
+  // Searching or filtering by category always shows everything that matches.
+  const filtering = category !== "Todos" || search.trim() !== "";
+  const mineFirst = member
+    ? boards.filter((b) => b.ranked.some((r) => r.athleteId === member.id))
+    : [];
+  const compact = !filtering && !showAllBoards && boards.length > 4;
+  const visibleBoards = compact
+    ? (mineFirst.length > 0 ? mineFirst : boards.slice(0, 4))
+    : boards;
+  const hiddenBoards = boards.length - visibleBoards.length;
 
   return (
     <Fragment>
@@ -170,8 +185,8 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
       )}
 
       <div class="grid cards2">
-        {boards.map(({ movement, metric, ranked }) => {
-          const best = ranked[0].weight;
+        {visibleBoards.map(({ movement, metric, ranked }) => {
+          const higher = isHigherBetter(metric);
           return (
             <article key={movement} class="card leader-card">
               <div class="card-body">
@@ -179,43 +194,35 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
                   <h3>{movement}</h3>
                   <span class="tag t-metric">{movementCategory(movement)}</span>
                 </div>
-                {ranked.slice(0, 5).map((entry, i) => {
-                  // A time board's bar is inverted: the fastest athlete fills
-                  // the bar and slower times shrink away from it.
-                  const pct = isHigherBetter(metric)
-                    ? Math.round((entry.weight / best) * 100)
-                    : Math.round((best / entry.weight) * 100);
-                  return (
-                    <div key={entry.id} class="row">
-                      <div class="rank">
-                        {i < 3 ? MEDALS[i] : `#${i + 1}`}
-                      </div>
-                      <div class="row-main">
-                        <b>{entry.memberName}</b>
-                        <div class="bar">
-                          <div
-                            class={`fill ${i === 0 ? "is-best" : ""}`}
-                            style={`width:${Math.max(6, pct)}%`}
-                          />
-                        </div>
-                      </div>
-                      <div class="row-value">
-                        <b>{formatPRValue(entry.weight, metric)}</b>
-                      </div>
-                    </div>
-                  );
-                })}
-                {ranked.length > 5 && (
-                  <p class="muted more-note">
-                    +{ranked.length - 5}{" "}
-                    {ranked.length - 5 === 1 ? "atleta más" : "atletas más"}
-                  </p>
-                )}
+                <Ranking
+                  higherBetter={higher}
+                  formatGap={(gap) => formatPRValue(gap, metric)}
+                  entries={ranked.map((entry) => ({
+                    key: entry.id,
+                    name: entry.memberName,
+                    value: entry.weight,
+                    shown: formatPRValue(entry.weight, metric),
+                    photoId: entry.avatarId,
+                    mine: !!member && entry.athleteId === member.id,
+                  }))}
+                />
               </div>
             </article>
           );
         })}
       </div>
+
+      {!filtering && boards.length > 4 && (hiddenBoards > 0 || showAllBoards) && (
+        <button
+          type="button"
+          class="btn dark board-toggle"
+          onClick={() => setShowAllBoards(!showAllBoards)}
+        >
+          {showAllBoards
+            ? "Ver solo mis movimientos"
+            : `Ver los ${hiddenBoards} movimientos restantes`}
+        </button>
+      )}
 
       {formOpen && member && (
         <PRFormModal

@@ -8,10 +8,10 @@ export default function Topbar() {
       <div class="brand">
         <div class="crest">
           <img
-            src="/images/escudo.png"
+            src="/images/escudo-132.webp"
             alt="Deloitte CrossFit & HYROX Club"
             width="66"
-            height="66"
+            height="76"
           />
         </div>
         <div>

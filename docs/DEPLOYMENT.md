@@ -81,3 +81,10 @@ deno task build
 
 References: <https://docs.deno.com/deploy/migration_guide/> and
 <https://docs.deno.com/deploy/getting_started/>.
+
+## Local preview without logging in
+
+For design reviews, set `DEV_PREVIEW=1` in `.env.local` and restart
+`deno task dev`. Requests whose TCP peer is loopback are then treated as the
+initial administrator. It is ignored on Deno Deploy and never needs to be set
+on a deployment; do not add it to production environment variables.

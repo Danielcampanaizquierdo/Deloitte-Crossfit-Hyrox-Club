@@ -67,6 +67,23 @@ export const handler: Handlers<unknown, State> = {
       );
     }
 
+    // The photo is optional. It arrives already shrunk by the browser as an
+    // image data URI; anything else, or anything too large, is refused.
+    const avatar = typeof (body as Record<string, unknown>).avatar === "string"
+      ? (body as Record<string, string>).avatar
+      : "";
+    if (
+      avatar &&
+      (!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+        avatar,
+      ) || avatar.length > 60_000)
+    ) {
+      return Response.json(
+        { error: "La foto no es válida o es demasiado grande" },
+        { status: 400, headers: privateHeaders },
+      );
+    }
+
     const passwordError = validatePassword(password);
     if (passwordError) {
       return Response.json(
@@ -115,6 +132,10 @@ export const handler: Handlers<unknown, State> = {
         );
       }
       throw error;
+    }
+
+    if (avatar) {
+      member = await memberService.update(member.id, { avatar }) ?? member;
     }
 
     // No session is issued here: the account still needs admin approval, and

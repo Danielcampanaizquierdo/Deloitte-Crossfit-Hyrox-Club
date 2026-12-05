@@ -85,13 +85,13 @@
     });
     if (!els.length) return;
     els.forEach(function (el) { el.setAttribute("data-rv", ""); });
-    gsap.set(els, { autoAlpha: 0, y: 30 });
+    gsap.set(els, { autoAlpha: 0, y: 12 });
     ScrollTrigger.batch(els, {
       start: "top 92%",
       once: true,
       onEnter: function (batch) {
         gsap.to(batch, {
-          autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out",
+          autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.04, ease: "power3.out",
           overwrite: true, clearProps: "transform,opacity,visibility",
         });
       },
@@ -111,12 +111,22 @@
     if (section.classList.contains("active")) initSection(section);
   });
 
-  // Lone pages (the access screen) have no tabs: reveal their panels directly.
+  // Lone pages (the access screen) have no tabs. Its blocks rise once as they
+  // scroll into view, in a short stagger; the CSS owns the easing.
   if (!sections.length) {
-    gsap.from(".admin-box, .authbar", {
-      autoAlpha: 0, y: 26, duration: 0.8, stagger: 0.12, ease: "power3.out", delay: 0.15,
-      clearProps: "transform,opacity,visibility",
-    });
+    var gateEls = document.querySelectorAll(".gate-reveal");
+    if (gateEls.length) {
+      document.documentElement.classList.add("js-gate");
+      ScrollTrigger.batch(gateEls, {
+        start: "top 94%",
+        once: true,
+        onEnter: function (batch) {
+          batch.forEach(function (el, i) {
+            setTimeout(function () { el.classList.add("is-in"); }, i * 60);
+          });
+        },
+      });
+    }
   }
 
   /* ── Ribbon: drifts on its own, speeds up while the page scrolls ─────── */
