@@ -1210,3 +1210,8 @@ body{
 /* Photo preview in forms: a round thumbnail, not a full-width banner. */
 .image-preview{display:flex;align-items:center;gap:14px}
 .image-preview img{width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid rgba(134,188,37,.5);flex:0 0 auto}
+
+/* A modal opens inside its section's stacking context (z-index 30), so the
+   section bar must drop below that while a form or profile is open;
+   otherwise it covers the bottom of the sheet. */
+body.modal-open .tabbar,body.modal-open .fab-menu,body.modal-open .fab-backdrop{z-index:20}
