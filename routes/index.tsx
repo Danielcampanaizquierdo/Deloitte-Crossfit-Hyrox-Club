@@ -45,6 +45,8 @@ interface PageData {
   isAdmin: boolean;
   /** The logged-in member, already stripped of credentials. */
   sessionMember: SessionMember | null;
+  /** The logged-in member has uploaded a profile photo. */
+  sessionHasPhoto: boolean;
   events: EventItem[];
   prs: PRItem[];
   wods: WodItem[];
@@ -80,6 +82,7 @@ export const handler: Handlers<PageData, State> = {
         locked: true,
         isAdmin: false,
         sessionMember: null,
+        sessionHasPhoto: false,
         events: [],
         prs: [],
         wods: [],
@@ -235,6 +238,7 @@ export const handler: Handlers<PageData, State> = {
           email: ctx.state.member.email,
         }
         : null,
+      sessionHasPhoto: !!ctx.state.member?.avatar,
       events,
       prs,
       wods,
@@ -284,6 +288,7 @@ export default function Home({ data }: PageProps<PageData>) {
   const {
     isAdmin,
     sessionMember,
+    sessionHasPhoto,
     events,
     prs,
     wods,
@@ -334,7 +339,6 @@ export default function Home({ data }: PageProps<PageData>) {
 
       <div class="wrap">
         <Topbar />
-        <MemberAuth member={sessionMember} isAdmin={isAdmin} />
         <TabNavigation
           pendingCount={pendingCount}
           isAdmin={isAdmin}
@@ -438,6 +442,24 @@ export default function Home({ data }: PageProps<PageData>) {
             member={sessionMember
               ? { id: sessionMember.id, name: sessionMember.name }
               : null}
+          />
+        </section>
+
+        <section id="settings" class="content">
+          <div class="section-head">
+            <div>
+              <span class="kicker">Tu cuenta</span>
+              <h2>Ajustes</h2>
+              <p class="section-sub">
+                Tu perfil, tu contraseña y la sesión en este dispositivo.
+              </p>
+            </div>
+          </div>
+          <MemberAuth
+            member={sessionMember}
+            isAdmin={isAdmin}
+            hasPhoto={sessionHasPhoto}
+            panel
           />
         </section>
 

@@ -25,6 +25,7 @@ const TABS: Tab[] = [
   { id: "results", label: "Resultados" },
   { id: "gallery", label: "Galería" },
   { id: "members", label: "Comunidad" },
+  { id: "settings", label: "Ajustes" },
   { id: "admin", label: "Admin" },
 ];
 
@@ -45,6 +46,7 @@ const ICON_PATHS: Record<string, string> = {
     "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 16l-5-5-8 8",
   members:
     "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 4.5a3.5 3.5 0 0 1 0 6.5M22 20c0-2.5-1.5-4.5-4-5.3",
+  settings: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7",
   admin:
     "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1",
 };

@@ -3,6 +3,7 @@
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
+import Avatar from "../components/Avatar.tsx";
 import { toast } from "../lib/toast.ts";
 import { compressImage } from "../lib/imageCompress.ts";
 import { on, OPEN_JOIN, OPEN_LOGIN } from "../lib/bus.ts";
@@ -19,13 +20,21 @@ interface Props {
   isAdmin?: boolean;
   /** Large centred actions for the logged-out access screen. */
   gate?: boolean;
+  /** Render the logged-in account settings (profile, security, log out)
+   * instead of the compact account bar. */
+  panel?: boolean;
+  /** The signed-in member has a profile photo to show. */
+  hasPhoto?: boolean;
 }
 
 /** Account bar: who is logged in, plus the log-in and sign-up forms.
  *
  * Owns both forms so any island can ask for them over the bus rather than
  * duplicating them. */
-export default function MemberAuth({ member, isAdmin = false, gate = false }: Props) {
+export default function MemberAuth(
+  { member, isAdmin = false, gate = false, panel = false, hasPhoto = false }:
+    Props,
+) {
   const [mode, setMode] = useState<
     "login" | "register" | "change-password" | "edit-profile" | null
   >(null);
@@ -50,78 +59,86 @@ export default function MemberAuth({ member, isAdmin = false, gate = false }: Pr
     }
   };
 
+  const chevron = (
+    <svg class="settings-chev" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+
+  const settings = (
+    <div class="settings">
+      <div class="settings-me">
+        <Avatar
+          name={member ? member.name : "Administrador"}
+          photoId={hasPhoto && member ? member.id : undefined}
+          size="lg"
+        />
+        <div class="settings-who">
+          <b>{member ? member.name : "Administrador"}</b>
+          <small>{member ? member.email : "Cuenta de administración"}</small>
+        </div>
+      </div>
+      <ul class="settings-list">
+        {member && (
+          <li>
+            <button type="button" onClick={() => setMode("edit-profile")}>
+              <span class="settings-txt">
+                <b>Editar perfil</b>
+                <small>Foto, nombre, nivel, objetivo y presentación</small>
+              </span>
+              {chevron}
+            </button>
+          </li>
+        )}
+        {member && (
+          <li>
+            <button type="button" onClick={() => setMode("change-password")}>
+              <span class="settings-txt">
+                <b>Cambiar contraseña</b>
+                <small>Protege tu cuenta</small>
+              </span>
+              {chevron}
+            </button>
+          </li>
+        )}
+        <li>
+          <button
+            type="button"
+            class="is-danger"
+            onClick={logout}
+            disabled={loggingOut}
+          >
+            <span class="settings-txt">
+              <b>{loggingOut ? "Saliendo…" : "Cerrar sesión"}</b>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  );
+
   return (
     <Fragment>
-      <div class={gate ? "authbar gate-actions actions" : "authbar"}>
-        {member
-          ? (
-            <Fragment>
-              <span class="authbar-who">
-                <span class="authbar-avatar" aria-hidden="true">
-                  {member.name.trim().charAt(0).toUpperCase()}
-                </span>
-                <span>{member.name}</span>
-              </span>
-              <button
-                type="button"
-                class="btn ghost btn-sm"
-                onClick={() => setMode("edit-profile")}
-              >
-                Editar perfil
-              </button>
-              <button
-                type="button"
-                class="btn ghost btn-sm"
-                onClick={() => setMode("change-password")}
-              >
-                Seguridad
-              </button>
-              <button
-                type="button"
-                class="btn ghost btn-sm"
-                onClick={logout}
-                disabled={loggingOut}
-              >
-                {loggingOut ? "Saliendo…" : "Salir"}
-              </button>
-            </Fragment>
-          )
-          : isAdmin
-          ? (
-            <Fragment>
-              <span class="authbar-who">
-                <span class="authbar-avatar" aria-hidden="true">A</span>
-                <span>Administrador</span>
-              </span>
-              <button
-                type="button"
-                class="btn ghost btn-sm"
-                onClick={logout}
-                disabled={loggingOut}
-              >
-                {loggingOut ? "Saliendo…" : "Salir"}
-              </button>
-            </Fragment>
-          )
-          : (
-            <Fragment>
-              <button
-                type="button"
-                class={gate ? "btn green btn-lg" : "btn ghost btn-sm"}
-                onClick={() => setMode(gate ? "register" : "login")}
-              >
-                {gate ? "Reservar" : "Iniciar sesión"}
-              </button>
-              <button
-                type="button"
-                class={gate ? "btn dark btn-lg" : "btn green btn-sm"}
-                onClick={() => setMode(gate ? "login" : "register")}
-              >
-                {gate ? "Iniciar sesión" : "Crear cuenta"}
-              </button>
-            </Fragment>
-          )}
-      </div>
+      {signedIn
+        ? (panel ? settings : null)
+        : (
+          <div class={gate ? "authbar gate-actions actions" : "authbar"}>
+            <button
+              type="button"
+              class={gate ? "btn green btn-lg" : "btn ghost btn-sm"}
+              onClick={() => setMode(gate ? "register" : "login")}
+            >
+              {gate ? "Reservar" : "Iniciar sesión"}
+            </button>
+            <button
+              type="button"
+              class={gate ? "btn dark btn-lg" : "btn green btn-sm"}
+              onClick={() => setMode(gate ? "login" : "register")}
+            >
+              {gate ? "Iniciar sesión" : "Crear cuenta"}
+            </button>
+          </div>
+        )}
 
       {mode === "login" && (
         <LoginModal

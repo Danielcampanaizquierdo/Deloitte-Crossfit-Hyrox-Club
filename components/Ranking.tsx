@@ -70,7 +70,7 @@ export default function Ranking(
         <Avatar name={e.name} photoId={e.photoId} size="sm" />
         <div class="rank-main">
           <span class="rank-name">
-            {e.name}
+            <span class="rank-name-text">{e.name}</span>
             {e.mine && <em class="you">Tú</em>}
             {e.tag && (
               <span class={`tag ${e.tag === "Rx" ? "t-rx" : "t-scaled"}`}>

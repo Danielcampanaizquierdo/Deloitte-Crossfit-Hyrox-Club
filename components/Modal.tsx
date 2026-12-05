@@ -56,6 +56,24 @@ export default function Modal(
 
     document.addEventListener("keydown", onKeyDown);
 
+    // On phones the on-screen keyboard covers the bottom of the sheet without
+    // resizing the page, so the last fields end up unreachable. Track the
+    // visible area and let the CSS lift the sheet above the keyboard.
+    const vv = globalThis.visualViewport;
+    const root = document.documentElement;
+    const syncViewport = () => {
+      if (!vv) return;
+      const keyboard = Math.max(
+        0,
+        Math.round(globalThis.innerHeight - vv.height - vv.offsetTop),
+      );
+      root.style.setProperty("--kb", `${keyboard}px`);
+      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+    };
+    vv?.addEventListener("resize", syncViewport);
+    vv?.addEventListener("scroll", syncViewport);
+    syncViewport();
+
     // The page behind a modal must not scroll under it on touch devices.
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -74,6 +92,10 @@ export default function Modal(
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      vv?.removeEventListener("resize", syncViewport);
+      vv?.removeEventListener("scroll", syncViewport);
+      root.style.removeProperty("--kb");
+      root.style.removeProperty("--vvh");
       document.body.style.overflow = previousOverflow;
       document.body.classList.remove("modal-open");
       restoreFocusTo.current?.focus?.();
