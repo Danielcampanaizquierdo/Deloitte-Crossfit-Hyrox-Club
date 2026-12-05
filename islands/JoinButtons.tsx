@@ -6,7 +6,7 @@ import { emit, OPEN_JOIN, OPEN_LOGIN } from "../lib/bus.ts";
 /** Extra call-to-action pair for the access screen. The sign-up and log-in
  * forms live in MemberAuth, so these only ask it to open them. */
 export default function JoinButtons(
-  { label = "Reservar", compact = false }: {
+  { label = "Quiero ser atleta Deloitte", compact = false }: {
     label?: string;
     compact?: boolean;
   },

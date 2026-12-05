@@ -1215,3 +1215,49 @@ body{
    section bar must drop below that while a form or profile is open;
    otherwise it covers the bottom of the sheet. */
 body.modal-open .tabbar,body.modal-open .fab-menu,body.modal-open .fab-backdrop{z-index:20}
+
+/* ── Access screen: tilted crest beside the headline ─────────────────── */
+.gate-hero{display:block}
+.gate-hero .hero-copy{max-width:none}
+.gate-titleblock{position:relative}
+.gate-titleblock h1{position:relative;z-index:1}
+.gate-badge{
+  position:absolute;z-index:2;right:2px;top:-14px;width:clamp(112px,31vw,176px);height:auto;
+  transform:rotate(-9deg);pointer-events:none;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.3)) drop-shadow(0 6px 10px rgba(0,0,0,.55))
+    drop-shadow(0 0 18px rgba(134,188,37,.5)) drop-shadow(0 0 42px rgba(134,188,37,.28));
+  animation:gateBadgeIn .6s var(--ease) .2s both;
+}
+@keyframes gateBadgeIn{
+  from{opacity:0;transform:translateY(14px) rotate(-15deg) scale(.96)}
+  to{opacity:1;transform:rotate(-9deg)}
+}
+@media(min-width:900px){
+  .gate-badge{right:auto;left:clamp(440px,59%,680px);top:50%;margin-top:-150px;width:clamp(210px,21vw,290px)}
+}
+@media(prefers-reduced-motion:reduce){.gate-badge{animation:none}}
+/* Long call-to-action label: let it wrap instead of overflowing. */
+.gate-actions .btn,.gate-actions-inline .btn{line-height:1.15;text-wrap:balance;text-align:center}
+@media(max-width:560px){.gate-actions .btn-lg,.gate-actions-inline .btn-lg{font-size:16px;letter-spacing:.08em;padding:15px 18px}}
+
+/* ── Sign-up in two steps ───────────────────────────────────────────── */
+.steps-bar{display:flex;gap:6px}
+.steps-bar i{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.12)}
+.steps-bar i.is-on{background:var(--green)}
+.form-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+
+/* ── Photo adjuster ─────────────────────────────────────────────────── */
+.avatar-crop{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px;border:1px dashed var(--line-2);border-radius:var(--radius-sm);background:rgba(255,255,255,.025)}
+.avatar-crop-hint{margin:0;font-size:14px;color:#d4d4d4;text-transform:none;letter-spacing:0;font-weight:600;text-align:center}
+.avatar-crop-frame{position:relative;border-radius:50%;overflow:hidden;background:#0b0b0b;border:2px solid var(--green);
+  box-shadow:0 0 0 4px rgba(134,188,37,.18),0 0 34px rgba(134,188,37,.25);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;max-width:100%}
+.avatar-crop-frame:active{cursor:grabbing}
+.avatar-crop-frame canvas{display:block}
+.avatar-crop-zoom{display:flex;align-items:center;gap:12px;width:100%;max-width:280px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.avatar-crop-zoom input{flex:1;accent-color:var(--green);min-height:36px}
+.avatar-crop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+
+/* The access hero hosts the sign-up modal. Its entrance animation (fill: both)
+   leaves an identity transform that would become the containing block for the
+   modal's position:fixed, so the sheet would not sit at the screen edge. */
+.gate-hero{animation:none}

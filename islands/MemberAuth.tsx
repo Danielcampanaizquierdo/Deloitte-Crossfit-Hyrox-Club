@@ -5,7 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
 import Avatar from "../components/Avatar.tsx";
 import { toast } from "../lib/toast.ts";
-import { compressImage } from "../lib/imageCompress.ts";
+import AvatarPicker from "../components/AvatarPicker.tsx";
 import { on, OPEN_JOIN, OPEN_LOGIN } from "../lib/bus.ts";
 
 export interface SessionMember {
@@ -128,7 +128,7 @@ export default function MemberAuth(
               class={gate ? "btn green btn-lg" : "btn ghost btn-sm"}
               onClick={() => setMode(gate ? "register" : "login")}
             >
-              {gate ? "Reservar" : "Iniciar sesión"}
+              {gate ? "Quiero ser atleta Deloitte" : "Iniciar sesión"}
             </button>
             <button
               type="button"
@@ -185,7 +185,6 @@ export function EditProfileModal(
   const [bio, setBio] = useState(initial?.bio ?? "");
   const [avatar, setAvatar] = useState(initial?.avatar ?? "");
   const [ready, setReady] = useState(initial !== undefined);
-  const [processing, setProcessing] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Prefill from the live profile so a member edits their real current values,
@@ -214,29 +213,6 @@ export function EditProfileModal(
       alive = false;
     };
   }, []);
-
-  const onPickImage = async (e: Event) => {
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast("Selecciona un archivo de imagen.", "error");
-      input.value = "";
-      return;
-    }
-    setProcessing(true);
-    try {
-      setAvatar(await compressImage(file));
-    } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "No se pudo cargar la foto.",
-        "error",
-      );
-    } finally {
-      setProcessing(false);
-      input.value = "";
-    }
-  };
 
   const submit = async (e: Event) => {
     e.preventDefault();
@@ -337,38 +313,11 @@ export function EditProfileModal(
                 onInput={(e) => setBio((e.target as HTMLTextAreaElement).value)}
               />
             </label>
-            <label class="field">
-              <span>
-                Foto de perfil <em>(opcional)</em>
-              </span>
-              {avatar
-                ? (
-                  <div class="image-preview">
-                    <img src={avatar} alt="Vista previa" />
-                    <button
-                      type="button"
-                      class="btn dark btn-sm"
-                      onClick={() => setAvatar("")}
-                    >
-                      Quitar foto
-                    </button>
-                  </div>
-                )
-                : (
-                  <input
-                    class="input"
-                    type="file"
-                    accept="image/*"
-                    disabled={processing}
-                    onChange={onPickImage}
-                  />
-                )}
-              {processing && <small class="muted">Procesando imagen…</small>}
-            </label>
+            <AvatarPicker name={name} value={avatar} onChange={setAvatar} />
             <button
               class="btn green"
               type="submit"
-              disabled={loading || processing}
+              disabled={loading}
             >
               {loading ? "Guardando…" : "Guardar cambios"}
             </button>
@@ -563,84 +512,6 @@ function LoginModal(
   );
 }
 
-/** Round photo slot for the sign-up form: tap to choose or take a photo. The
- * photo is optional and is shrunk in the browser before it is sent. */
-function AvatarPicker(
-  { name, value, onChange }: {
-    name: string;
-    value: string;
-    onChange: (dataUri: string) => void;
-  },
-) {
-  const [processing, setProcessing] = useState(false);
-
-  const pick = async (e: Event) => {
-    const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast("Selecciona un archivo de imagen.", "error");
-      input.value = "";
-      return;
-    }
-    setProcessing(true);
-    try {
-      onChange(await compressImage(file));
-    } catch (err) {
-      toast(
-        err instanceof Error ? err.message : "No se pudo cargar la foto.",
-        "error",
-      );
-    } finally {
-      setProcessing(false);
-      input.value = "";
-    }
-  };
-
-  return (
-    <div class="avatar-picker">
-      <label class="avatar-slot">
-        <span class="pic pic-xl" aria-hidden="true">
-          {value
-            ? <img src={value} alt="" />
-            : <span>{name.trim().charAt(0).toUpperCase() || "+"}</span>}
-        </span>
-        <span class="avatar-cam" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />
-          </svg>
-        </span>
-        <input
-          type="file"
-          accept="image/*"
-          disabled={processing}
-          onChange={pick}
-          aria-label="Elegir foto de perfil"
-        />
-      </label>
-      <div class="avatar-copy">
-        <b>Foto de perfil <em>(opcional)</em></b>
-        <small>
-          {processing
-            ? "Procesando imagen…"
-            : value
-            ? "Así te verá el club en los rankings."
-            : "Para que el club te reconozca en los rankings."}
-        </small>
-        {value && (
-          <button
-            type="button"
-            class="linkbtn"
-            onClick={() => onChange("")}
-          >
-            Quitar foto
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function RegisterModal(
   { onClose, onSwitch }: { onClose: () => void; onSwitch: () => void },
 ) {
@@ -654,6 +525,8 @@ function RegisterModal(
   const [bio, setBio] = useState("");
   const [avatar, setAvatar] = useState("");
   const [loading, setLoading] = useState(false);
+  // Two short steps instead of one tall form that does not fit a phone.
+  const [step, setStep] = useState<1 | 2>(1);
 
   const submit = async (e: Event) => {
     e.preventDefault();
@@ -663,6 +536,10 @@ function RegisterModal(
     }
     if (password !== passwordConfirmation) {
       toast("Las contraseñas no coinciden.", "error");
+      return;
+    }
+    if (step === 1) {
+      setStep(2);
       return;
     }
     setLoading(true);
@@ -702,10 +579,18 @@ function RegisterModal(
     <Modal
       open
       title="Crear cuenta"
-      subtitle="Un admin la aprobará antes del primer acceso"
+      subtitle={step === 1
+        ? "Paso 1 de 2 · Tu cuenta"
+        : "Paso 2 de 2 · Tu perfil"}
       onClose={onClose}
     >
       <form class="form" onSubmit={submit}>
+        <div class="steps-bar" aria-hidden="true">
+          <i class="is-on" />
+          <i class={step === 2 ? "is-on" : ""} />
+        </div>
+        {step === 1 && (
+        <Fragment>
         <AvatarPicker name={name} value={avatar} onChange={setAvatar} />
         <label class="field">
           <span>Nombre</span>
@@ -758,6 +643,19 @@ function RegisterModal(
               setPasswordConfirmation((e.target as HTMLInputElement).value)}
           />
         </label>
+        <button class="btn green" type="submit">
+          Siguiente
+        </button>
+        <p class="form-alt">
+          ¿Ya tienes cuenta?{" "}
+          <button type="button" class="linkbtn" onClick={onSwitch}>
+            Iniciar sesión
+          </button>
+        </p>
+        </Fragment>
+        )}
+        {step === 2 && (
+        <Fragment>
         <div class="field-row">
           <label class="field">
             <span>Nivel</span>
@@ -806,15 +704,21 @@ function RegisterModal(
             onInput={(e) => setBio((e.target as HTMLTextAreaElement).value)}
           />
         </label>
-        <button class="btn green" type="submit" disabled={loading}>
-          {loading ? "Creando…" : "Crear cuenta"}
-        </button>
-        <p class="form-alt">
-          ¿Ya tienes cuenta?{" "}
-          <button type="button" class="linkbtn" onClick={onSwitch}>
-            Iniciar sesión
+        <div class="form-actions">
+          <button
+            class="btn dark"
+            type="button"
+            onClick={() => setStep(1)}
+            disabled={loading}
+          >
+            Atrás
           </button>
-        </p>
+          <button class="btn green" type="submit" disabled={loading}>
+            {loading ? "Creando…" : "Crear cuenta"}
+          </button>
+        </div>
+        </Fragment>
+        )}
       </form>
     </Modal>
   );

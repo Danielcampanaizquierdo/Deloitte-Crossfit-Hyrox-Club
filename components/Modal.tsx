@@ -63,13 +63,26 @@ export default function Modal(
     const root = document.documentElement;
     const syncViewport = () => {
       if (!vv) return;
-      const keyboard = Math.max(
-        0,
-        Math.round(globalThis.innerHeight - vv.height - vv.offsetTop),
-      );
+      // Only a focused field can have the keyboard open, and pinch-zoom also
+      // shrinks the visual viewport, so ignore it unless the scale is 1.
+      const active = document.activeElement as HTMLElement | null;
+      const typing = !!active &&
+        /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+      const keyboard = typing && vv.scale <= 1.01
+        ? Math.max(
+          0,
+          Math.round(globalThis.innerHeight - vv.height - vv.offsetTop),
+        )
+        : 0;
       root.style.setProperty("--kb", `${keyboard}px`);
-      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      if (keyboard > 0) {
+        root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      } else {
+        root.style.removeProperty("--vvh");
+      }
     };
+    document.addEventListener("focusin", syncViewport);
+    document.addEventListener("focusout", syncViewport);
     vv?.addEventListener("resize", syncViewport);
     vv?.addEventListener("scroll", syncViewport);
     syncViewport();
@@ -92,6 +105,8 @@ export default function Modal(
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", syncViewport);
+      document.removeEventListener("focusout", syncViewport);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
       root.style.removeProperty("--kb");

@@ -548,27 +548,24 @@ function LockedPage() {
         <main id="main" class="gate">
           <section class="hero gate-hero">
             <div class="hero-copy">
-              <h1>
-                Train hard.<br />Progress <span>together.</span>
-              </h1>
+              <div class="gate-titleblock">
+                <h1>
+                  Train hard.<br />Progress <span>together.</span>
+                </h1>
+                <img
+                  class="gate-badge"
+                  src="/images/escudo-440.webp"
+                  alt=""
+                  width="440"
+                  height="546"
+                />
+              </div>
               <p>
                 El punto de encuentro del club: próximos entrenos, reservas,
                 perfiles de miembros, récords personales, WODs y resultados de
                 competición.
               </p>
               <MemberAuth member={null} gate />
-            </div>
-
-            <div class="hero-card gate-card" aria-hidden="true">
-              <div class="gate-crest">
-                <span class="gate-glow" />
-                <img
-                  src="/images/escudo-440.webp"
-                  alt=""
-                  width="440"
-                  height="506"
-                />
-              </div>
             </div>
           </section>
 
