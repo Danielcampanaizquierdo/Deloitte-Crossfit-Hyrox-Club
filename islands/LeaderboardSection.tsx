@@ -7,6 +7,7 @@ import { toast } from "../lib/toast.ts";
 import { emit, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
 import Ranking from "../components/Ranking.tsx";
+import ProfileModal from "../components/ProfileModal.tsx";
 import {
   formatPRValue,
   isHigherBetter,
@@ -51,6 +52,9 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [showAllBoards, setShowAllBoards] = useState(false);
+  const [profile, setProfile] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   /** A PR is filed under the session's identity, so an account is required. */
   const requestForm = () => {
@@ -123,6 +127,13 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
 
   return (
     <Fragment>
+      {profile && (
+        <ProfileModal
+          memberId={profile.id}
+          name={profile.name}
+          onClose={() => setProfile(null)}
+        />
+      )}
       <div class="section-head">
         <div>
           <span class="kicker">Marcas personales</span>
@@ -195,6 +206,7 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
                   <span class="tag t-metric">{movementCategory(movement)}</span>
                 </div>
                 <Ranking
+                  onProfile={setProfile}
                   higherBetter={higher}
                   formatGap={(gap) => formatPRValue(gap, metric)}
                   entries={ranked.map((entry) => ({
@@ -203,6 +215,7 @@ export default function LeaderboardSection({ prs: initial, member }: Props) {
                     value: entry.weight,
                     shown: formatPRValue(entry.weight, metric),
                     photoId: entry.avatarId,
+                    athleteId: entry.athleteId,
                     mine: !!member && entry.athleteId === member.id,
                   }))}
                 />

@@ -490,7 +490,7 @@ body.modal-open .content.active{position:relative;z-index:30}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
 .modal-head h3{margin:0;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.08em;font-size:24px;line-height:1.05}
 .modal-sub{color:var(--muted);font-size:12px;margin-top:6px}
-.close{border:0;background:transparent;color:var(--muted);font-size:28px;cursor:pointer;padding:0;width:34px;height:34px;border-radius:10px;flex:0 0 auto;transition:color .2s,background .2s;line-height:1}
+.close{border:0;background:transparent;color:var(--muted);font-size:28px;cursor:pointer;padding:0;width:44px;height:44px;margin:-6px -6px 0 0;border-radius:12px;flex:0 0 auto;transition:color .2s,background .2s;line-height:1}
 .close:hover{color:#fff;background:rgba(255,255,255,.08)}
 
 /* ── Empty states ───────────────────────────────────────────────────── */
@@ -1261,3 +1261,27 @@ body.modal-open .tabbar,body.modal-open .fab-menu,body.modal-open .fab-backdrop{
    leaves an identity transform that would become the containing block for the
    modal's position:fixed, so the sheet would not sit at the screen edge. */
 .gate-hero{animation:none}
+
+/* ── Tappable profiles (roster, rankings) ───────────────────────────── */
+.roster li{padding:0}
+.roster-who{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;background:none;border:0;
+  color:inherit;font:inherit;text-align:left;cursor:default;border-radius:12px}
+button.roster-who{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.roster-who:active{background:var(--green-dim)}
+button.roster-who:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.roster-who > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster-go{color:var(--green);font-size:22px;line-height:1}
+.rank-row.is-open,.podium-spot.is-open{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rank-row.is-open:active,.podium-spot.is-open:active{background:var(--green-dim)}
+.rank-row.is-open:focus-visible,.podium-spot.is-open:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (hover:hover){.rank-row.is-open:hover,.podium-spot.is-open:hover{border-color:rgba(134,188,37,.55)}}
+.profile-facts{display:flex;flex-direction:column;gap:6px;min-width:0}
+.profile-facts .meta{display:block;font-size:14px;color:#e5e7eb}
+.profile-bio{margin:0;color:#d4d8dd;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Cover preview in the event/result forms (wide, unlike the round avatar). */
+.cover-preview{display:flex;flex-direction:column;gap:10px;align-items:flex-start;width:100%}
+.cover-preview img{width:100%;height:auto;max-height:220px;border-radius:12px;border:1px solid var(--line-2);object-fit:cover;aspect-ratio:16/9}
+
+.member-admin{display:flex;justify-content:flex-end;margin-top:10px}
+.member-admin .more-menu>summary{width:44px;height:44px}

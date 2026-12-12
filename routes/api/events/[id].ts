@@ -1,5 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { eventService } from "../../../services/eventService.ts";
+import { COVER_URL } from "../../../lib/covers.ts";
 import { State } from "../../../types/State.ts";
 
 export const handler: Handlers<unknown, State> = {
@@ -31,7 +32,7 @@ export const handler: Handlers<unknown, State> = {
     // deliberate "remove the photo".
     const image = body.image;
     if (typeof image === "string" && image !== "") {
-      if (!image.startsWith("data:image/")) {
+      if (!(image.startsWith("data:image/") || COVER_URL.test(image))) {
         return Response.json(
           { error: "La foto no tiene un formato válido." },
           { status: 400 },

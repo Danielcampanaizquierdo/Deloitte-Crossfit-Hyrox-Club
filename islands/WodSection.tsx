@@ -8,6 +8,7 @@ import { emit, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
 import MediaLinks from "./MediaLinks.tsx";
 import Ranking from "../components/Ranking.tsx";
+import ProfileModal from "../components/ProfileModal.tsx";
 import MoreMenu from "../components/MoreMenu.tsx";
 import {
   formatCalendarDate,
@@ -67,6 +68,9 @@ function formatScore(value: number, scoreType: WodScoreType): string {
 export default function WodSection({ wods: initial, isAdmin, member }: Props) {
   const [wods, setWods] = useState(initial);
   const [scoring, setScoring] = useState<WodItem | null>(null);
+  const [profile, setProfile] = useState<{ id: string; name: string } | null>(
+    null,
+  );
   const [creating, setCreating] = useState(false);
 
   /** A score is attributed from the session, so an account is required. */
@@ -91,6 +95,13 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
 
   return (
     <Fragment>
+      {profile && (
+        <ProfileModal
+          memberId={profile.id}
+          name={profile.name}
+          onClose={() => setProfile(null)}
+        />
+      )}
       <div class="section-head">
         <div>
           <span class="kicker">Pizarra del box</span>
@@ -182,6 +193,7 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
 
               {wod.scores.length > 0 && (
                 <Ranking
+                  onProfile={setProfile}
                   higherBetter={wod.scoreType !== "time"}
                   formatGap={(gap) => formatScore(gap, wod.scoreType)}
                   entries={wod.scores.map((s) => ({
@@ -190,6 +202,7 @@ export default function WodSection({ wods: initial, isAdmin, member }: Props) {
                     value: s.value,
                     shown: formatScore(s.value, wod.scoreType),
                     photoId: s.avatarId,
+                    athleteId: s.athleteId,
                     tag: s.scaled ? "Scaled" : "Rx",
                     mine: !!member && !!s.athleteId && s.athleteId === member.id,
                   }))}

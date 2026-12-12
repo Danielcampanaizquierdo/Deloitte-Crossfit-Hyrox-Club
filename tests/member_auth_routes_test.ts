@@ -158,6 +158,8 @@ Deno.test("register, approval, login, middleware session, and logout work end to
         level: "intermediate",
         goal: "hyrox",
         location: "Madrid",
+        office: "picasso",
+        department: "Audit",
       }),
       anonymous as never,
     );

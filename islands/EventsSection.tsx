@@ -3,9 +3,11 @@
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
+import Avatar from "../components/Avatar.tsx";
+import ProfileModal from "../components/ProfileModal.tsx";
 import MoreMenu from "../components/MoreMenu.tsx";
 import { toast } from "../lib/toast.ts";
-import { compressImage } from "../lib/imageCompress.ts";
+import { prepareCover } from "../lib/imageCompress.ts";
 import { isoToLocalDateTime, localDateTimeToIso } from "../lib/movements.ts";
 import { emit, on, OPEN_BOOKING, OPEN_LOGIN } from "../lib/bus.ts";
 import type { SessionMember } from "./MemberAuth.tsx";
@@ -29,6 +31,8 @@ export interface EventItem {
 
 interface Attendee {
   id?: string;
+  memberId?: string;
+  hasPhoto?: boolean;
   memberName: string;
   signedUpAt: string;
 }
@@ -107,6 +111,9 @@ export default function EventsSection(
   const [editing, setEditing] = useState<EventItem | null>(null);
   // list stays null while the roster request is in flight, so the modal can
   // show a loading state before the names arrive.
+  const [profile, setProfile] = useState<{ id: string; name: string } | null>(
+    null,
+  );
   const [roster, setRoster] = useState<
     { event: EventItem; list: Attendee[] | null } | null
   >(null);
@@ -692,15 +699,38 @@ export default function EventsSection(
             <ol class="roster">
               {roster.list.map((a) => (
                 <li key={a.id ?? `${a.memberName}-${a.signedUpAt}`}>
-                  <span class="roster-avatar" aria-hidden="true">
-                    {a.memberName.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <span>{a.memberName}</span>
+                  {a.memberId
+                    ? (
+                      <button
+                        type="button"
+                        class="roster-who"
+                        aria-label={`Ver perfil de ${a.memberName}`}
+                        onClick={() =>
+                          setProfile({ id: a.memberId!, name: a.memberName })}
+                      >
+                        <Avatar name={a.memberName} photoId={a.hasPhoto ? a.memberId : undefined} size="sm" />
+                        <span>{a.memberName}</span>
+                        <span class="roster-go" aria-hidden="true">›</span>
+                      </button>
+                    )
+                    : (
+                      <span class="roster-who">
+                        <Avatar name={a.memberName} size="sm" />
+                        <span>{a.memberName}</span>
+                      </span>
+                    )}
                 </li>
               ))}
             </ol>
           )}
         </Modal>
+      )}
+      {profile && (
+        <ProfileModal
+          memberId={profile.id}
+          name={profile.name}
+          onClose={() => setProfile(null)}
+        />
       )}
       {editing && (
         <EventEditModal
@@ -739,7 +769,7 @@ function EventEditModal(
     }
     setProcessing(true);
     try {
-      setImage(await compressImage(file));
+      setImage(await prepareCover(file));
     } catch (err) {
       toast(
         err instanceof Error ? err.message : "No se pudo cargar la foto.",
@@ -886,7 +916,7 @@ function EventEditModal(
           </span>
           {image
             ? (
-              <div class="image-preview">
+              <div class="cover-preview">
                 <img src={image} alt="Vista previa" />
                 <button
                   type="button"

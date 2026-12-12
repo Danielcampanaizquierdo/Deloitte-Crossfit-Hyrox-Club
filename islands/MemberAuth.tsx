@@ -2,6 +2,7 @@
 /** @jsxFrag Fragment */
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { OFFICES } from "../lib/offices.ts";
 import Modal from "../components/Modal.tsx";
 import Avatar from "../components/Avatar.tsx";
 import { toast } from "../lib/toast.ts";
@@ -173,6 +174,8 @@ export function EditProfileModal(
       level: string;
       goal: string;
       location: string;
+      office?: string;
+      department?: string;
       bio?: string;
       avatar?: string;
     };
@@ -182,6 +185,8 @@ export function EditProfileModal(
   const [level, setLevel] = useState(initial?.level ?? "beginner");
   const [goal, setGoal] = useState(initial?.goal ?? "crossfit");
   const [location, setLocation] = useState(initial?.location ?? "");
+  const [office, setOffice] = useState(initial?.office ?? "");
+  const [department, setDepartment] = useState(initial?.department ?? "");
   const [bio, setBio] = useState(initial?.bio ?? "");
   const [avatar, setAvatar] = useState(initial?.avatar ?? "");
   const [ready, setReady] = useState(initial !== undefined);
@@ -202,6 +207,8 @@ export function EditProfileModal(
           setLevel(m.level ?? "beginner");
           setGoal(m.goal ?? "crossfit");
           setLocation(m.location ?? "");
+          setOffice(m.office ?? "");
+          setDepartment(m.department ?? "");
           setBio(m.bio ?? "");
           setAvatar(m.avatar ?? "");
         }
@@ -230,6 +237,8 @@ export function EditProfileModal(
           level,
           goal,
           location: location.trim(),
+          ...(office ? { office } : {}),
+          department: department.trim(),
           bio: bio.trim(),
           avatar,
         }),
@@ -290,6 +299,32 @@ export function EditProfileModal(
                   <option value="hyrox">HYROX</option>
                   <option value="general">Fitness general</option>
                 </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Oficina</span>
+                <select
+                  class="input"
+                  required
+                  value={office}
+                  onChange={(e) => setOffice((e.target as HTMLSelectElement).value)}
+                >
+                  <option value="" disabled>Elige tu oficina</option>
+                  {OFFICES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </select>
+              </label>
+              <label class="field">
+                <span>Departamento</span>
+                <input
+                  class="input"
+                  type="text"
+                  required={false}
+                  maxLength={60}
+                  placeholder="Audit, Tax, Consulting…"
+                  value={department}
+                  onInput={(e) => setDepartment((e.target as HTMLInputElement).value)}
+                />
               </label>
             </div>
             <label class="field">
@@ -522,6 +557,8 @@ function RegisterModal(
   const [level, setLevel] = useState("beginner");
   const [goal, setGoal] = useState("crossfit");
   const [location, setLocation] = useState("Madrid");
+  const [office, setOffice] = useState("");
+  const [department, setDepartment] = useState("");
   const [bio, setBio] = useState("");
   const [avatar, setAvatar] = useState("");
   const [loading, setLoading] = useState(false);
@@ -554,6 +591,8 @@ function RegisterModal(
           level,
           goal,
           location: location.trim(),
+          office,
+          department: department.trim(),
           bio: bio.trim() || undefined,
           avatar: avatar || undefined,
         }),
@@ -680,6 +719,32 @@ function RegisterModal(
               <option value="hyrox">HYROX</option>
               <option value="general">Fitness general</option>
             </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Oficina</span>
+            <select
+              class="input"
+              required
+              value={office}
+              onChange={(e) => setOffice((e.target as HTMLSelectElement).value)}
+            >
+              <option value="" disabled>Elige tu oficina</option>
+              {OFFICES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span>Departamento</span>
+            <input
+              class="input"
+              type="text"
+              required={true}
+              maxLength={60}
+              placeholder="Audit, Tax, Consulting…"
+              value={department}
+              onInput={(e) => setDepartment((e.target as HTMLInputElement).value)}
+            />
           </label>
         </div>
         <label class="field">

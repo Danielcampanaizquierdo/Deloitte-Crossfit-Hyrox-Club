@@ -2,8 +2,11 @@
 /** @jsxFrag Fragment */
 import { Fragment, h } from "preact";
 import { useMemo, useState } from "preact/hooks";
+import MoreMenu from "../components/MoreMenu.tsx";
+import Avatar from "../components/Avatar.tsx";
 import Modal from "../components/Modal.tsx";
 import { EditProfileModal } from "./MemberAuth.tsx";
+import { officeLabel } from "../lib/offices.ts";
 import { toast } from "../lib/toast.ts";
 import {
   formatCalendarDate,
@@ -18,6 +21,8 @@ export interface MemberItem {
   level: string;
   goal: string;
   location: string;
+  office?: string;
+  department?: string;
   bio?: string;
   avatar?: string;
 }
@@ -309,34 +314,31 @@ export default function MembersSection(
                   </button>
                 )}
                 {isAdmin && (
-                  <button
-                    type="button"
-                    class="btn ghost btn-sm"
-                    style="margin-top:10px;width:100%"
-                    onClick={(e) => { e.stopPropagation(); resetPassword(m); }}
+                  <div
+                    class="member-admin"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
-                    Restablecer contraseña
-                  </button>
-                )}
-                {isAdmin && (
-                  <button
-                    type="button"
-                    class="btn red btn-sm"
-                    style="margin-top:10px;width:100%"
-                    onClick={(e) => { e.stopPropagation(); deleteMember(m); }}
-                  >
-                    Eliminar cuenta
-                  </button>
-                )}
-                {isAdmin && (
-                  <button
-                    type="button"
-                    class="btn ghost btn-sm"
-                    style="margin-top:10px;width:100%;color:var(--danger)"
-                    onClick={(e) => { e.stopPropagation(); purgeMember(m); }}
-                  >
-                    Borrar definitivamente
-                  </button>
+                    <MoreMenu label="Acciones de administrador">
+                      <button type="button" onClick={() => resetPassword(m)}>
+                        Restablecer contraseña
+                      </button>
+                      <button
+                        type="button"
+                        class="more-danger"
+                        onClick={() => deleteMember(m)}
+                      >
+                        Eliminar cuenta
+                      </button>
+                      <button
+                        type="button"
+                        class="more-danger"
+                        onClick={() => purgeMember(m)}
+                      >
+                        Borrar definitivamente
+                      </button>
+                    </MoreMenu>
+                  </div>
                 )}
               </div>
             </article>
@@ -406,13 +408,21 @@ export default function MembersSection(
         >
           <div class="profile">
             <div class="profile-head">
-              <div class="avatar avatar-lg">
-                {detail.avatar
-                  ? <img src={detail.avatar} alt={detail.name} />
-                  : initials(detail.name)}
-              </div>
+              <Avatar
+                name={detail.name}
+                photoId={detail.avatar ? detail.id : undefined}
+                size="lg"
+              />
               <div>
-                <div class="meta"><span>📍 {detail.location}</span></div>
+                <div class="profile-facts">
+                  {officeLabel(detail.office) && (
+                    <span class="meta">🏢 {officeLabel(detail.office)}</span>
+                  )}
+                  {detail.department && (
+                    <span class="meta">💼 {detail.department}</span>
+                  )}
+                  <span class="meta">📍 {detail.location}</span>
+                </div>
                 {detail.bio && <p class="muted">{detail.bio}</p>}
               </div>
             </div>

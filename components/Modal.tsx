@@ -31,6 +31,10 @@ export default function Modal(
     restoreFocusTo.current = document.activeElement as HTMLElement | null;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // With a modal opened on top of another (a profile from the roster),
+      // only the topmost one reacts.
+      const panels = document.querySelectorAll(".modal");
+      if (panels[panels.length - 1] !== panelRef.current) return;
       if (e.key === "Escape") {
         onClose();
         return;
@@ -112,7 +116,13 @@ export default function Modal(
       root.style.removeProperty("--kb");
       root.style.removeProperty("--vvh");
       document.body.style.overflow = previousOverflow;
-      document.body.classList.remove("modal-open");
+      // Another modal may still be open underneath this one.
+      const others = [...document.querySelectorAll(".modal")].filter((m) =>
+        m !== panelRef.current
+      );
+      if (others.length === 0) {
+        document.body.classList.remove("modal-open");
+      }
       restoreFocusTo.current?.focus?.();
     };
   }, [open, onClose]);

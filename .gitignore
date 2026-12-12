@@ -35,3 +35,6 @@ data/
 .playwright-mcp/
 *.png
 !static/images/*.png
+
+# /brag intermediate files (frames, captures, art): only the final video is kept
+brag-output*/work/

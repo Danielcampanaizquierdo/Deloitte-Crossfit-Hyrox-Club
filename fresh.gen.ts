@@ -14,6 +14,8 @@ import * as $api_auth_login from "./routes/api/auth/login.ts";
 import * as $api_auth_logout from "./routes/api/auth/logout.ts";
 import * as $api_auth_me from "./routes/api/auth/me.ts";
 import * as $api_auth_register from "./routes/api/auth/register.ts";
+import * as $api_covers_id_ from "./routes/api/covers/[id].ts";
+import * as $api_covers_index from "./routes/api/covers/index.ts";
 import * as $api_events_id_ from "./routes/api/events/[id].ts";
 import * as $api_events_id_approve from "./routes/api/events/[id]/approve.ts";
 import * as $api_events_id_attendees from "./routes/api/events/[id]/attendees.ts";
@@ -30,6 +32,7 @@ import * as $api_media_pending from "./routes/api/media/pending.ts";
 import * as $api_members_id_ from "./routes/api/members/[id].ts";
 import * as $api_members_id_approve from "./routes/api/members/[id]/approve.ts";
 import * as $api_members_id_avatar from "./routes/api/members/[id]/avatar.ts";
+import * as $api_members_id_profile from "./routes/api/members/[id]/profile.ts";
 import * as $api_members_id_purge from "./routes/api/members/[id]/purge.ts";
 import * as $api_members_id_reject from "./routes/api/members/[id]/reject.ts";
 import * as $api_members_id_reset_password from "./routes/api/members/[id]/reset-password.ts";
@@ -81,6 +84,8 @@ const manifest = {
     "./routes/api/auth/logout.ts": $api_auth_logout,
     "./routes/api/auth/me.ts": $api_auth_me,
     "./routes/api/auth/register.ts": $api_auth_register,
+    "./routes/api/covers/[id].ts": $api_covers_id_,
+    "./routes/api/covers/index.ts": $api_covers_index,
     "./routes/api/events/[id].ts": $api_events_id_,
     "./routes/api/events/[id]/approve.ts": $api_events_id_approve,
     "./routes/api/events/[id]/attendees.ts": $api_events_id_attendees,
@@ -97,6 +102,7 @@ const manifest = {
     "./routes/api/members/[id].ts": $api_members_id_,
     "./routes/api/members/[id]/approve.ts": $api_members_id_approve,
     "./routes/api/members/[id]/avatar.ts": $api_members_id_avatar,
+    "./routes/api/members/[id]/profile.ts": $api_members_id_profile,
     "./routes/api/members/[id]/purge.ts": $api_members_id_purge,
     "./routes/api/members/[id]/reject.ts": $api_members_id_reject,
     "./routes/api/members/[id]/reset-password.ts":

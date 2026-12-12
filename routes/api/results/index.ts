@@ -1,5 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { resultService } from "../../../services/resultService.ts";
+import { COVER_URL } from "../../../lib/covers.ts";
 import { State } from "../../../types/State.ts";
 
 export const handler: Handlers<unknown, State> = {
@@ -28,6 +29,15 @@ export const handler: Handlers<unknown, State> = {
     if (!name || !date || !description) {
       return Response.json(
         { error: "Campos requeridos: name, date, description" },
+        { status: 400 },
+      );
+    }
+
+    if (
+      photoUrl && !COVER_URL.test(photoUrl) && !/^https:\/\/\S+$/.test(photoUrl)
+    ) {
+      return Response.json(
+        { error: "La foto no tiene un formato válido." },
         { status: 400 },
       );
     }

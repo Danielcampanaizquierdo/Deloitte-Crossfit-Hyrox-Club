@@ -5,6 +5,10 @@ export interface Member {
   level: "beginner" | "intermediate" | "advanced";
   goal: "crossfit" | "hyrox" | "general";
   location: string;
+  /** Office the member works from (see lib/offices.ts). Absent on older accounts. */
+  office?: string;
+  /** Free-text department or service line. Absent on older accounts. */
+  department?: string;
   bio?: string;
   /** Optional profile photo as a compressed data URI stored inline in KV.
    * The browser shrinks it under KV's 64 KiB value limit before upload. */
@@ -62,6 +66,8 @@ export interface CreateMemberRequest {
   level: "beginner" | "intermediate" | "advanced";
   goal: "crossfit" | "hyrox" | "general";
   location: string;
+  office?: string;
+  department?: string;
   bio?: string;
   passwordHash?: string;
   passwordSalt?: string;
@@ -73,6 +79,8 @@ export interface UpdateMemberRequest {
   level?: "beginner" | "intermediate" | "advanced";
   goal?: "crossfit" | "hyrox" | "general";
   location?: string;
+  office?: string;
+  department?: string;
   bio?: string;
   avatar?: string;
   approved?: boolean;

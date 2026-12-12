@@ -5,7 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import Modal from "../components/Modal.tsx";
 import { toast } from "../lib/toast.ts";
 import { emit, PENDING_CHANGED } from "../lib/bus.ts";
-import { compressImage } from "../lib/imageCompress.ts";
+import { prepareCover } from "../lib/imageCompress.ts";
 import {
   formatCalendarDate,
   formatPRValue,
@@ -454,7 +454,7 @@ function EventFormModal({ onClose }: { onClose: () => void }) {
     }
     setProcessing(true);
     try {
-      setImage(await compressImage(file));
+      setImage(await prepareCover(file));
     } catch (err) {
       toast(
         err instanceof Error ? err.message : "No se pudo cargar la foto.",
@@ -605,7 +605,7 @@ function EventFormModal({ onClose }: { onClose: () => void }) {
           </span>
           {image
             ? (
-              <div class="image-preview">
+              <div class="cover-preview">
                 <img src={image} alt="Vista previa" />
                 <button
                   type="button"
@@ -644,6 +644,7 @@ function ResultFormModal({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [processing, setProcessing] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const submit = async (e: Event) => {
@@ -715,15 +716,49 @@ function ResultFormModal({ onClose }: { onClose: () => void }) {
         </label>
         <label class="field">
           <span>
-            Foto <em>(URL, opcional)</em>
+            Foto <em>(opcional)</em>
           </span>
-          <input
-            class="input"
-            type="url"
-            placeholder="https://…"
-            value={photoUrl}
-            onInput={(e) => setPhotoUrl((e.target as HTMLInputElement).value)}
-          />
+          {photoUrl
+            ? (
+              <div class="cover-preview">
+                <img src={photoUrl} alt="Vista previa" />
+                <button
+                  type="button"
+                  class="btn dark btn-sm"
+                  onClick={() => setPhotoUrl("")}
+                >
+                  Quitar foto
+                </button>
+              </div>
+            )
+            : (
+              <input
+                class="input"
+                type="file"
+                accept="image/*"
+                disabled={processing}
+                onChange={async (e) => {
+                  const input = e.target as HTMLInputElement;
+                  const file = input.files?.[0];
+                  if (!file) return;
+                  setProcessing(true);
+                  try {
+                    setPhotoUrl(await prepareCover(file));
+                  } catch (err) {
+                    toast(
+                      err instanceof Error
+                        ? err.message
+                        : "No se pudo cargar la foto.",
+                      "error",
+                    );
+                  } finally {
+                    setProcessing(false);
+                    input.value = "";
+                  }
+                }}
+              />
+            )}
+          {processing && <small class="muted">Procesando imagen…</small>}
         </label>
         <button class="btn green" type="submit" disabled={loading}>
           {loading ? "Publicando…" : "Publicar resultado"}

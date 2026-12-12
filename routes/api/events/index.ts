@@ -1,5 +1,6 @@
 import { Handlers } from "$fresh/server.ts";
 import { eventService } from "../../../services/eventService.ts";
+import { COVER_URL } from "../../../lib/covers.ts";
 import { State } from "../../../types/State.ts";
 
 export const handler: Handlers<unknown, State> = {
@@ -41,13 +42,16 @@ export const handler: Handlers<unknown, State> = {
     // write blow up. The client already shrinks well under this; this is the
     // safety net.
     if (image !== undefined && image !== null && image !== "") {
-      if (typeof image !== "string" || !image.startsWith("data:image/")) {
+      if (
+        typeof image !== "string" ||
+        !(image.startsWith("data:image/") || COVER_URL.test(image))
+      ) {
         return Response.json(
           { error: "La foto no tiene un formato válido." },
           { status: 400 },
         );
       }
-      if (image.length > 60_000) {
+      if (image.length > 60_000) {  // inline data URIs only; cover URLs are short
         return Response.json(
           { error: "La foto es demasiado grande. Prueba con una más ligera." },
           { status: 400 },

@@ -12,6 +12,8 @@ export interface RankEntry {
   /** Already formatted for display. */
   shown: string;
   photoId?: string;
+  /** Member id; when set the row opens that athlete's profile. */
+  athleteId?: string;
   /** Rx / Scaled badge, WOD boards only. */
   tag?: "Rx" | "Scaled";
   mine?: boolean;
@@ -26,6 +28,10 @@ interface Props {
   formatGap: (absoluteGap: number) => string;
   /** Rows shown (podium included) before "Ver todos". */
   limit?: number;
+  /** Called with the athlete when a row is tapped. The parent island owns the
+   * profile modal: a fixed overlay rendered inside an animated card would be
+   * clipped to it. */
+  onProfile?: (athlete: { id: string; name: string }) => void;
 }
 
 const PODIUM_ORDER = [1, 0, 2];
@@ -33,7 +39,7 @@ const PODIUM_ORDER = [1, 0, 2];
 /** Podium for the top three, then a comparable list: every row shows the gap
  * to the leader and a bar scaled against them. */
 export default function Ranking(
-  { entries, higherBetter, formatGap, limit = 6 }: Props,
+  { entries, higherBetter, formatGap, limit = 6, onProfile }: Props,
 ) {
   const [all, setAll] = useState(false);
   if (entries.length === 0) return null;
@@ -59,12 +65,31 @@ export default function Ranking(
     ? { entry: entries[myIndex], place: myIndex + 1 }
     : null;
 
+  const openable = (e: RankEntry) =>
+    e.athleteId && onProfile
+      ? {
+        role: "button" as const,
+        tabIndex: 0,
+        "aria-label": `Ver perfil de ${e.name}`,
+        onClick: () => onProfile({ id: e.athleteId!, name: e.name }),
+        onKeyDown: (ev: KeyboardEvent) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            onProfile({ id: e.athleteId!, name: e.name });
+          }
+        },
+      }
+      : {};
+
   const renderRow = (e: RankEntry, place: number, isPinned = false) => {
     const gap = gapOf(e.value);
     return (
       <li
         key={`${isPinned ? "me-" : ""}${e.key}`}
-        class={`rank-row ${e.mine ? "is-mine" : ""}`}
+        class={`rank-row ${e.mine ? "is-mine" : ""} ${
+          e.athleteId && onProfile ? "is-open" : ""
+        }`}
+        {...openable(e)}
       >
         <span class="rank-num">{place}</span>
         <Avatar name={e.name} photoId={e.photoId} size="sm" />
@@ -106,7 +131,8 @@ export default function Ranking(
                 key={e.key}
                 class={`podium-spot place-${idx + 1} ${
                   e.mine ? "is-mine" : ""
-                }`}
+                } ${e.athleteId && onProfile ? "is-open" : ""}`}
+                {...openable(e)}
               >
                 <span class="podium-rank">{idx + 1}</span>
                 <Avatar

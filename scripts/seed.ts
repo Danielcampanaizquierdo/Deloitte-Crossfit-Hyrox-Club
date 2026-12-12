@@ -206,7 +206,11 @@ const members = [
 
 const memberIds: string[] = [];
 const memberEmails: string[] = [];
+const OFFICE_CYCLE = ["chamartin", "picasso", "otro"];
+const DEPT_CYCLE = ["Audit", "Tax", "Consulting", "Risk Advisory"];
+let seeded = 0;
 for (const [name, email, level, goal, location, bio] of members) {
+  seeded++;
   const res = await api("/api/auth/register", {
     name,
     email,
@@ -214,6 +218,8 @@ for (const [name, email, level, goal, location, bio] of members) {
     level,
     goal,
     location,
+    office: OFFICE_CYCLE[seeded % 3],
+    department: DEPT_CYCLE[seeded % 4],
     bio: bio || undefined,
   });
   if (res.ok) {

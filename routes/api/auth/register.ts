@@ -1,6 +1,7 @@
 import { Handlers } from "$fresh/server.ts";
 import { memberService } from "../../../services/memberService.ts";
 import { hashPassword, validatePassword } from "../../../lib/password.ts";
+import { OFFICE_KEYS } from "../../../lib/offices.ts";
 import { toPublicMember } from "../../../types/Member.ts";
 import { State } from "../../../types/State.ts";
 import { DuplicateMemberEmailError } from "../../../repositories/memberRepository.ts";
@@ -36,11 +37,18 @@ export const handler: Handlers<unknown, State> = {
     const location = typeof body.location === "string"
       ? body.location.trim()
       : "";
-    if (!name || !email || !password || !level || !goal || !location) {
+    const office = typeof body.office === "string" ? body.office : "";
+    const department = typeof body.department === "string"
+      ? body.department.trim()
+      : "";
+    if (
+      !name || !email || !password || !level || !goal || !location || !office ||
+      !department
+    ) {
       return Response.json(
         {
           error:
-            "Campos requeridos: name, email, password, level, goal, location",
+            "Campos requeridos: nombre, email, contraseña, nivel, objetivo, ciudad, oficina y departamento",
         },
         { status: 400, headers: privateHeaders },
       );
@@ -51,6 +59,12 @@ export const handler: Handlers<unknown, State> = {
     ) {
       return Response.json(
         { error: "Nombre, email, ciudad o bio no tienen un formato válido" },
+        { status: 400, headers: privateHeaders },
+      );
+    }
+    if (!OFFICE_KEYS.has(office) || department.length > 60) {
+      return Response.json(
+        { error: "Oficina o departamento no válidos" },
         { status: 400, headers: privateHeaders },
       );
     }
@@ -116,6 +130,8 @@ export const handler: Handlers<unknown, State> = {
         level: level as "beginner" | "intermediate" | "advanced",
         goal: goal as "crossfit" | "hyrox" | "general",
         location,
+        office,
+        department,
         bio: typeof body.bio === "string"
           ? body.bio.trim() || undefined
           : undefined,

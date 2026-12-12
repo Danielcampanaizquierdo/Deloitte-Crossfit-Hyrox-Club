@@ -54,6 +54,8 @@ for (const [i, name] of NAMES.entries()) {
       level: i % 3 === 0 ? "advanced" : i % 3 === 1 ? "intermediate" : "beginner",
       goal: i % 2 === 0 ? "crossfit" : "hyrox",
       location: "Madrid",
+      office: ["chamartin", "picasso", "otro"][i % 3],
+      department: ["Audit", "Tax", "Consulting"][i % 3],
     });
   }
   await memberService.approve(member.id);

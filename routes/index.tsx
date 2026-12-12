@@ -186,6 +186,8 @@ export const handler: Handlers<PageData, State> = {
         level: m.level,
         goal: m.goal,
         location: m.location,
+        office: m.office,
+        department: m.department,
         bio: m.bio,
         avatar: m.avatar,
       }));

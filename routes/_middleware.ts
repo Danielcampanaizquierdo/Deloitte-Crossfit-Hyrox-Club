@@ -168,7 +168,7 @@ export async function handler(
   }
   // Profile photos are private to logged-in members but safe to keep in the
   // browser cache for a few minutes, so rankings don't refetch them.
-  const isAvatar = /^\/api\/members\/[^/]+\/avatar$/.test(
+  const isAvatar = /^\/api\/(?:members\/[^/]+\/avatar|covers\/[0-9a-f-]+)$/.test(
     new URL(req.url).pathname,
   );
   if (

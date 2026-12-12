@@ -7,6 +7,7 @@ import {
   clearMemberSession,
   revokeAllMemberSessions,
 } from "../../../lib/session.ts";
+import { OFFICE_KEYS } from "../../../lib/offices.ts";
 import { verifyPassword } from "../../../lib/password.ts";
 import { kv } from "../../../lib/kv.ts";
 import {
@@ -61,6 +62,8 @@ export const handler: Handlers<unknown, State> = {
       "level",
       "goal",
       "location",
+      "office",
+      "department",
       "bio",
       "avatar",
     ]);
@@ -91,6 +94,22 @@ export const handler: Handlers<unknown, State> = {
         return invalid("location debe tener entre 1 y 100 caracteres");
       }
       allowed.location = location;
+    }
+    if (body.office !== undefined) {
+      if (typeof body.office !== "string" || !OFFICE_KEYS.has(body.office)) {
+        return invalid("office inválida");
+      }
+      allowed.office = body.office;
+    }
+    if (body.department !== undefined) {
+      if (typeof body.department !== "string") {
+        return invalid("department debe ser texto");
+      }
+      const department = body.department.trim();
+      if (department.length > 60) {
+        return invalid("department no puede superar 60 caracteres");
+      }
+      allowed.department = department || undefined;
     }
     if (body.level !== undefined) {
       if (typeof body.level !== "string" || !LEVELS.has(body.level)) {

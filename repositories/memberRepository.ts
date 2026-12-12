@@ -114,6 +114,8 @@ export function createMemberRepository(kv: Deno.Kv): MemberRepository {
       level: data.level,
       goal: data.goal,
       location: data.location,
+      office: data.office,
+      department: data.department,
       bio: data.bio,
       approved: false,
       active: true,
