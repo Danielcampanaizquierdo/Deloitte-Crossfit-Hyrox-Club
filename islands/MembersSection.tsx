@@ -6,7 +6,7 @@ import MoreMenu from "../components/MoreMenu.tsx";
 import Avatar from "../components/Avatar.tsx";
 import Modal from "../components/Modal.tsx";
 import { EditProfileModal } from "./MemberAuth.tsx";
-import { officeLabel } from "../lib/offices.ts";
+import { OFFICES, officeLabel } from "../lib/offices.ts";
 import { toast } from "../lib/toast.ts";
 import {
   formatCalendarDate,
@@ -78,6 +78,7 @@ export default function MembersSection(
   >(null);
   const [level, setLevel] = useState("all");
   const [goal, setGoal] = useState("all");
+  const [office, setOffice] = useState("all");
   const [detail, setDetail] = useState<MemberItem | null>(null);
 
   const prsByAthlete = useMemo(() => {
@@ -113,7 +114,8 @@ export default function MembersSection(
       (GOALS[m.goal] ?? "").toLowerCase().includes(term);
     return matchesSearch &&
       (level === "all" || m.level === level) &&
-      (goal === "all" || m.goal === goal);
+      (goal === "all" || m.goal === goal) &&
+      (office === "all" || m.office === office);
   });
 
   const resetPassword = async (m: MemberItem) => {
@@ -245,6 +247,15 @@ export default function MembersSection(
           <option value="hyrox">HYROX</option>
           <option value="general">Fitness general</option>
         </select>
+        <select
+          class="input"
+          aria-label="Filtrar por oficina"
+          value={office}
+          onChange={(e) => setOffice((e.target as HTMLSelectElement).value)}
+        >
+          <option value="all">Todas las oficinas</option>
+          {OFFICES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+        </select>
       </div>
 
       {filtered.length === 0 && (
@@ -292,7 +303,11 @@ export default function MembersSection(
                   </div>
                   <div>
                     <h3>{m.name}</h3>
-                    <div class="meta"><span>📍 {m.location}</span></div>
+                    <div class="meta">
+                      <span>
+                        {officeLabel(m.office) ? `🏢 ${officeLabel(m.office)}` : `📍 ${m.location}`}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div class="member-tags">
