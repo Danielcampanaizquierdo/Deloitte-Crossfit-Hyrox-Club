@@ -4,6 +4,9 @@ import { Fragment, h } from "preact";
 import Countdown from "../components/Countdown.tsx";
 import { emit, goToTab, OPEN_BOOKING } from "../lib/bus.ts";
 
+const WHATSAPP_URL =
+  "https://chat.whatsapp.com/JzyqCLI5ucjIjseh7M9Tox?s=cl&p=i&iam=2";
+
 interface Props {
   nextEvent:
     | {
@@ -52,6 +55,37 @@ export default function Hero(
           >
             Reservar plaza
           </button>
+          <a
+            class="btn btn-lg btn-whatsapp"
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-3.7-.9-3.1-1.3-5.1-4.4-5.2-4.6-.2-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z" />
+            </svg>
+            Únete al WhatsApp del club
+            <svg
+              class="wa-arrow"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
         </div>
 
         <dl class="hero-stats">

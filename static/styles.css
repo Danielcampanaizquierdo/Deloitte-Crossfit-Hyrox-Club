@@ -185,6 +185,15 @@ button,input,textarea,select{font-family:inherit}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .btn.ghost:hover:not(:disabled){color:#fff;border-color:var(--line-2)}
 .btn-lg{padding:16px 26px;font-size:14px}
+.btn.btn-whatsapp{gap:12px;font-size:16px;text-decoration:none;background:var(--green-dim);color:var(--green);border:1px solid rgba(134,188,37,.45)}
+.btn-whatsapp:hover:not(:disabled){background:rgba(134,188,37,.26);border-color:var(--green);color:#fff;box-shadow:0 10px 30px rgba(134,188,37,.18)}
+.btn-whatsapp svg{flex:none}
+.btn-whatsapp .wa-arrow{margin-left:auto;opacity:.7;transition:transform .18s var(--ease)}
+.btn-whatsapp:hover .wa-arrow{transform:translate(2px,-2px);opacity:1}
+.hero .actions{display:grid;grid-template-columns:1fr;gap:12px}
+.hero .actions .btn{width:100%}
+.hero .actions .btn-whatsapp{justify-content:flex-start;padding-left:22px;padding-right:22px}
+@media(min-width:640px){.hero .actions{display:flex;flex-wrap:wrap}.hero .actions .btn{width:auto}}
 .btn-sm{padding:8px 12px;font-size:11px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 
